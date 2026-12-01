@@ -9,33 +9,19 @@ Lee primero `CLAUDE.md` y `README.md`. Este archivo dice **qué hemos decidido**
 
 ## 1. Estado a 01/12/2026
 
-### La carpeta ya está fusionada (pendiente de revisar y hacer commit)
-
-Se ha copiado lo útil de `Proyecto_Santander5x8_LOCAL` en este repositorio. **No hay commit**: Diego revisa con `git status` y `git diff` antes.
-
-| Cambio | Archivos |
+| Qué | Estado |
 |---|---|
-| Web actualizada con la versión local más reciente (17/11, posterior al commit de Iván) | `web/hola.css`, `web/index.php`, `web/header.php` |
-| Bootstrap JS en local (faltaba) | `web/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js` |
-| Documentación | `docs/solicitud-rediseno-web.pdf`, `docs/guia-feria.html`, `docs/entregas/` |
-| Material de referencia (no se publica) | `material/web-anterior/`, `material/img-ejemplo/`, `material/LaSalleBusiness2027.sql` |
-| Raíz | `README.md` (reescrito), `CLAUDE.md`, `.gitignore`, `abrir-en-local.bat` (ruta cambiada a `web/`) |
+| Fusión de la carpeta LOCAL | Revisada y subida (commit «Cambios (01/12)»). `Proyecto_Santander5x8_LOCAL` se puede borrar si aún existe. |
+| Fase 0 · base técnica | Hecha en local, **falta commit**: `footer.php` carga el JS de Bootstrap en local y `base_datos.sql` ya usa `USE proyecto_santander`. |
+| Fase 1 · diseño Cantábrico | **En curso**: fuentes descargadas en `web/fuentes/` y variables nuevas en el `:root` de `hola.css`. |
+| Documento del grupo | `docs/entregas/Rediseno_web_BusinessMatch2027_G8.pdf` (y su `.pptx` editable). |
+| Documentación individual | `docs/entregas/Doc_Individual/` (una carpeta por persona). |
 
-No se copió: la `.git` interna de la carpeta LOCAL, `Guía Feria Business Match.html` (versión antigua de `docs/guia-feria.html`) ni el PDF de la solicitud de la raíz, que estaba duplicado.
-**Cuando Diego lo revise, puede borrar `D:\Proyectos_Importantes\Proyecto_Santander5x8_LOCAL`.**
+### Problemas que siguen abiertos
 
-Sobre `docs/entregas/`:
-- `Doc_Individual.pdf` es el **primer borrador**. Está basado en la carpeta LOCAL y su apartado de IA **no está validado**.
-- `30_11_ParaMandar.pdf` y `30_11_ParaMandar.pptx` son la presentación exportada.
-- Antes del commit, decidid si las entregas individuales van al repositorio del grupo o se quedan fuera (añadir `docs/entregas/` a `.gitignore`).
-
-### Problemas conocidos de la web (arreglar en la fase 0)
-
-1. **El servidor del centro muestra la web sin estilos.** Bootstrap se pide a un CDN y `hola.css` no carga (revisar con F12 → Red).
-2. **`web/footer.php` aún carga Bootstrap JS desde jsdelivr.** Hay que apuntarlo a `bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js`. Además, comprobad que `header.php` use el CSS local.
-3. **`web/centros.txt` solo tiene comentarios.** La página de centros sale vacía y el formulario de inscripción no tiene centros para elegir.
-4. **`base_datos.sql` falla.** Hace `CREATE DATABASE proyecto_santander` y luego `USE business_match`.
-5. **La web no usa la base de datos todavía.** Lee archivos.
+1. **`web/centros.txt` solo tiene comentarios.** La página de centros sale vacía y el formulario de inscripción no tiene centros para elegir.
+2. **La web no usa la base de datos todavía.** Lee archivos.
+3. **Falta comprobar en el centro** que el servidor cargue los estilos ahora que Bootstrap va en local (F12 → Red).
 
 ---
 
@@ -43,7 +29,7 @@ Sobre `docs/entregas/`:
 
 ### 2.1 Dirección visual: **A · Cantábrico**
 
-Maqueta de referencia en el artifact «Business Match · ideas». Idea: Santander y el mar, con mucho blanco. El azul baja del ~70 % actual a un ~10 %.
+Documento de referencia: `docs/entregas/Rediseno_web_BusinessMatch2027_G8.pdf`. Idea: Santander y el mar, con mucho blanco. El azul baja del ~70 % actual a un ~10 %.
 
 | Token | Hex | Uso | Proporción |
 |---|---|---|---|
@@ -54,11 +40,12 @@ Maqueta de referencia en el artifact «Business Match · ideas». Idea: Santande
 | `--coral` | `#ff6b4a` | Llamadas a la acción («Inscríbete»), lo urgente | ~5 % |
 | `--amarillo` | `#ffd100` | Detalle institucional de La Salle (sol, insignias) | puntual |
 
-- **Letras:** Outfit (títulos, 500/800) e Inter (texto, 400/600). **Alojadas en local** en `web/fonts/` (woff2), porque la red del centro puede no tener internet.
+- **Letras:** Outfit (títulos, 500/800) e Inter (texto, 400/600). **Alojadas en local** en `web/fuentes/` (woff2), porque la red del centro puede no tener internet.
 - **Firma gráfica:** olas en SVG al pie de la portada y como separadores entre secciones.
 - **Componentes:** botones en píldora, tarjetas blancas con borde fino, contador en cajas blancas y modo oscuro con la misma paleta de noche.
-- **Accesibilidad:** contraste AA (el coral sobre blanco solo en textos grandes o botones con texto blanco en negrita), foco visible y `prefers-reduced-motion`.
+- **Accesibilidad:** contraste AA. Sobre coral, texto tinta (5,3:1); el blanco no cumple (2,8:1). El turquesa no sirve para texto sobre blanco (2,5:1). Foco visible y `prefers-reduced-motion`.
 - La solicitud pide azul y amarillo como colores institucionales, pero también dice que «texto, idioma y colores son a vuestra elección». **Hay que explicar el cambio a Santander** (el jueves vienen a Zaragoza).
+- **Migración en `hola.css`:** `--azul` y `--amarillo` cambian de valor; las variables antiguas (`--azul-oscuro`, `--gris`, `--borde`…) se quedan hasta que ningún `var()` las use. El botón principal usa `--accion: var(--tinta)` y `--accion-hover: var(--azul)`; el coral, para «Inscríbete».
 
 ### 2.2 Funciones elegidas (los cuatro bloques)
 
@@ -100,19 +87,12 @@ Maqueta de referencia en el artifact «Business Match · ideas». Idea: Santande
 
 **C) Asistente con cara pixel art (la idea estrella).**
 
-Objetivo: en cada visita aparece, al azar, uno de los 3 creadores en **pixel art**. Gesticula y habla mientras responde. No es una cara 100 % realista, sino una versión pixel art del gemelo.
+Objetivo: en cada visita aparece, al azar, uno de los 3 creadores en **pixel art**, parecido a cada uno de nosotros. Gesticula y habla mientras responde.
 
-| Opción | Cómo funciona | Coste | Funciona sin internet |
-|---|---|---|---|
-| **1. Gemelo pixelado (recomendada para la parte visual)** | Se generan en HeyGen clips cortos de cada gemelo: saludo, reposo y 10–15 respuestas frecuentes. En la web, un `<canvas>` dibuja el vídeo a baja resolución (unos 64×64), lo reduce a la paleta Cantábrico y lo amplía con `image-rendering: pixelated`. | Plan gratis o un mes de Creator | **Sí**, con las respuestas pregrabadas |
-| 2. Sprite pixel art propio | A partir de la foto de cada uno (con su permiso) se dibuja un sprite con fotogramas de boca y ojos. La boca se mueve según el volumen del audio (Web Audio API). Voz con la síntesis del navegador o audios pregrabados. | Gratis | Sí |
-| 3. LiveAvatar en directo | Conversación en tiempo real. El plan gratis solo da avatares públicos, 10 créditos y sesiones de 2 min con marca de agua; los avatares propios necesitan el plan Essential (99 $/mes). Admite avatares hechos a partir de una imagen, así que podría ser una imagen pixel art. | 99 $ un mes, o gratis con un avatar público | No |
-
-Plan propuesto:
-- **Opción 1** para la cara (pregrabada y pixelada) y **opción 2** como reserva para respuestas libres.
-- **Opción 3** solo como **demo en directo** durante la defensa, con un avatar público o un mes de pago si el grupo lo decide.
-- **Cerebro del asistente:** n8n con Claude Haiku, como en Estudio DAM. El *webhook* responde con texto y, si hay un clip pregrabado que encaja, su identificador. Contexto: los datos de `config.php` y de la BBDD (centros, programa y FAQ).
-- **Sin internet:** se muestran solo las preguntas frecuentes con sus clips.
+- **Gestos:** se toman de nuestros vídeos de HeyGen (saludo, reposo y respuestas frecuentes) y se pasan a pixel art con la paleta Cantábrico, por ejemplo con un `<canvas>` a baja resolución e `image-rendering: pixelated`.
+- **Actitudes:** saluda, escucha, piensa y responde.
+- **Respuestas pregrabadas:** el visitante elige una pregunta frecuente y el avatar contesta con su clip.
+- **Sin llamadas a ninguna API en tiempo real** (descartados LiveAvatar y n8n): todo va dentro de la web y funciona sin internet.
 - Avisos obligatorios: «Estás hablando con un asistente de IA» y, en cada avatar, «Avatar generado con IA a partir de [nombre], con su consentimiento».
 
 **D) «Cómo se hizo».** Un vídeo o diapositivas con el proceso (guion → grabación → consentimiento → gemelo → pixelado → integración). Es lo que demuestra dominio de la IA en la defensa.
@@ -123,13 +103,13 @@ Plan propuesto:
 
 | Fase | Qué | Responsable | Listo cuando… |
 |---|---|---|---|
-| **0 · Esta semana** | Revisar la fusión y hacer commit; arreglar Bootstrap local (CSS y JS) y que `hola.css` cargue en el servidor; corregir `USE` en `base_datos.sql`; cerrar la **documentación individual antes del viernes** | Todos (Diego revisa) | La web se ve con estilos en http://172.26.10.1:8088/web/ |
+| **0 · Base técnica** | Bootstrap CSS y JS en local y `USE` corregido en `base_datos.sql`. **Hecho en local; falta commit** | Todos (Diego revisa) | La web se ve con estilos en http://172.26.10.1:8088/web/ |
 | **1 · Diseño Cantábrico** | Tokens CSS, fuentes locales, componentes, olas SVG, modo oscuro; nueva portada, centros, programa, foros y reels | Diego | Las 6 páginas con el nuevo estilo, AA y bien en el móvil |
 | **2 · Experiencia** | Agenda `.ics`, «ahora en directo», buscador y filtros, PWA, pasaporte | Diego e Iván | Funciona sin internet en el centro |
 | **3 · Datos y gestión** | Esquema MySQL ampliado (proyectos, votos, reservas, usuarios admin), PDO, panel admin, escaparate con votos, reservas 1:1, Haz tu match | David e Iván | CRUD completo y datos de ejemplo marcados |
-| **4 · IA** | Gemelos HeyGen, guiones, vídeos por sección, asistente pixel art (opciones 1 y 2), n8n, subtítulos | Diego, con Iván y David en sus vídeos | 6 vídeos etiquetados y asistente con FAQ sin internet |
+| **4 · IA** | Gemelos HeyGen, guiones, vídeos por sección, asistente pixel art con actitudes y respuestas pregrabadas, subtítulos y avisos | Diego, con Iván y David en sus vídeos | 6 vídeos etiquetados y asistente con FAQ sin internet |etiquetados y asistente con FAQ sin internet |
 | **5 · Equipo Santander** | Fotos, roles y, si quieren, avatares de los 3 de Marketing | Todos, tras el jueves | Con su permiso por escrito |
-| **6 · Defensa** | «Cómo se hizo», demo LiveAvatar, registro de IA, presentación | Todos | Ensayo cronometrado |
+| **6 · Defensa** | «Cómo se hizo», registro de IA, presentación | Todos | Ensayo cronometrado |
 
 ---
 
@@ -138,7 +118,7 @@ Plan propuesto:
 - **Cada uno entiende y sabe explicar lo que firma.** Si Claude Code propone código, se lee, se comenta y se prueba antes del commit. `CLAUDE.md`: «Diego hace el trabajo; Claude guía, explica y revisa».
 - **Commits pequeños**, con mensaje claro y con el nombre de quien lo hace. El historial tiene que reflejar el reparto real.
 - **`docs/registro-ia.md`**: fecha, herramienta, para qué y qué cambió la persona. Es la respuesta honesta a «¿qué hizo la IA?».
-- **Nada de claves en el repo:** API keys, URL de *webhooks* y contraseñas de BBDD van en `web/config.local.php` (en `.gitignore`).
+- **Nada de claves en el repo:** la contraseña de la BBDD va en `web/config.local.php` (en `.gitignore`).
 - **Sin datos personales en git:** `inscripciones.*` ya está en `.gitignore`. Las fotos y vídeos del equipo solo con permiso.
 - **Etiquetado:** todo vídeo o voz generados con IA que parezcan reales llevan un aviso visible. El artículo 50 del AI Act obliga a avisar de los *deepfakes* desde agosto de 2026.
 - **Offline primero:** todo lo esencial funciona sin internet en el servidor del centro. Lo que necesite conexión tiene plan B.
@@ -147,10 +127,10 @@ Plan propuesto:
 
 ## 5. Preguntas abiertas
 
-1. ¿El servidor 172.26.10.1 tiene **MySQL** y **salida a internet**? Hay que preguntarlo al profesor antes de la fase 3 y del asistente.
+1. ¿El servidor 172.26.10.1 tiene **MySQL**? Hay que preguntarlo al profesor antes de la fase 3.
 2. ¿Qué opina el profesor del uso de avatares de IA y del registro de IA? Mejor saberlo antes de la defensa.
 3. ¿Aceptan los 3 de Santander el cambio de paleta y aparecer en la web? Se les pregunta el jueves en Zaragoza.
-4. ¿Presupuesto? Un mes de HeyGen Creator (29 $) y LiveAvatar Essential (99 $) son opcionales.
+4. ¿Presupuesto? Un mes de HeyGen Creator (29 $) es opcional, solo si queremos 1080p sin marca de agua.
 5. ¿Las entregas individuales van al repo del grupo o se quedan fuera?
 
 ---
@@ -159,8 +139,4 @@ Plan propuesto:
 
 Abre la terminal en `D:\Proyectos_Importantes\PROYECTOSANTANDERFINAL`, ejecuta `claude` y empieza con algo así:
 
-> Lee CLAUDE.md, README.md y docs/PLAN_CLAUDE_CODE.md. Estamos en la fase 0. Enséñame con `git status` y `git diff --stat` lo que se fusionó desde la carpeta LOCAL y explícame cada cambio antes de hacer nada. No hagas commit: lo hago yo.
-
-Después, para la fase 1:
-
-> Fase 1 del plan: quiero montar los tokens de la paleta Cantábrico en hola.css. Explícame primero cómo lo vas a organizar y guíame para que lo escriba yo bloque a bloque.
+> Lee CLAUDE.md, README.md y docs/PLAN_CLAUDE_CODE.md. Estamos en la fase 1. Ya tengo las variables de la paleta Cantábrico en el `:root` de hola.css: revísalas y guíame para usarlas en el header y los botones. Explícame cada paso antes de hacerlo; lo escribo yo y no hagas commit.

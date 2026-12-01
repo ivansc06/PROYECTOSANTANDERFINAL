@@ -1,7 +1,7 @@
 CREATE DATABASE IF NOT EXISTS proyecto_santander
     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-USE business_match;
+USE proyecto_santander;
 
 CREATE TABLE IF NOT EXISTS centros (
     id_centro INT AUTO_INCREMENT PRIMARY KEY,

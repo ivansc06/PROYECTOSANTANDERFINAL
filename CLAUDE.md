@@ -3,6 +3,7 @@
 Proyecto de clase del grupo 8 (Iván, David y Diego). Web en PHP, CSS, Bootstrap local y JavaScript.
 Alcance de partida: `docs/solicitud-rediseno-web.pdf` (7 puntos). Estado y flujo de trabajo: `docs/guia-feria.html`.
 Plan de mejora a partir de diciembre: `docs/PLAN_CLAUDE_CODE.md`.
+Si `docs/PLAN_CLAUDE_CODE.md` y `docs/entregas/Rediseno_web_BusinessMatch2027_G8.pdf` no coinciden, manda el documento del grupo.
 
 - `web/config.php`: textos, fecha, menú, programa, foros, reels y contacto.
 - `web/centros.txt`: un centro por línea `nombre|ciudad|descripción|siglas|URL|imagen`.
