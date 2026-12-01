@@ -40,7 +40,7 @@ if ($faltan <= 0) {
                 <div class="contador-caja"><span class="contador-numero" id="minutos">00</span><span class="contador-texto">Minutos</span></div>
                 <div class="contador-caja"><span class="contador-numero" id="segundos">00</span><span class="contador-texto">Segundos</span></div>
             </div>
-            <a href="inscripcion.php" class="btn btn-feria btn-feria-amarillo btn-grande">Inscríbete</a>
+            <a href="inscripcion.php" class="inscribete">Inscríbete</a>
         </div>
       </section>
 

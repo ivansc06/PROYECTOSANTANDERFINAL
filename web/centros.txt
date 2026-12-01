@@ -1,3 +1,8 @@
 # Añade solo centros confirmados. Una línea por centro, en UTF-8.
 # nombre|ciudad|descripción|siglas|URL oficial completa|archivo de imagen
 # Ciudad, descripción, siglas, URL e imagen pueden quedar vacías. Conserva los separadores.
+La Salle Manlleu|Manlleu|Escuela concertada. ESO, Bachillerato y FP de grado básico, medio y superior.|LM|https://lasallemanlleu.cat/|centro-manlleu.jpg
+Colegio San Juan Bautista|Los Corrales de Buelna|Colegio concertado La Salle. Infantil, Primaria, ESO y FP básica, media y superior.|SJB|https://corrales.lasalle.es/|
+La Salle Barceloneta|Barcelona|Centro concertado postobligatorio. Bachillerato y FP de grado medio y superior.|LB|https://barceloneta.lasalle.cat/|centro-barceloneta.jpg
+La Salle Santo Ángel|Zaragoza|Centro concertado. Bachillerato y FP básica, media y superior (DAM).|SA|https://lasallesantoangel.es/|centro-santo-angel.png
+Colegio La Salle Santander|Santander|Colegio concertado. Infantil, Primaria, Secundaria y Bachillerato.|LS|https://lasallesantander.es/|centro-santander.jpg

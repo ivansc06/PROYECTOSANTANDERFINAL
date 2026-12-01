@@ -48,6 +48,22 @@ $reels = array(
     array("titulo" => "Arte y creatividad", "centro" => "IES Santa Clara", "frase" => "Ideas que se convierten en arte.", "video" => "", "imagen" => "ejemplo-reel-3.svg")
 );
 
+// Creadores (se muestran al final de la página de inicio).
+// "avatar" es la hoja pixel art de img/avatar/; si está vacío salen las siglas.
+// Los nombres de Santander se ponen solo cuando den su permiso.
+$creadores = array(
+    "Informáticos" => array(
+        array("nombre" => "Diego", "siglas" => "D", "papel" => "Estructura, documentación y uso de la IA", "avatar" => "diego.png"),
+        array("nombre" => "Iván", "siglas" => "I", "papel" => "PHP, funcionamiento y GitHub", "avatar" => ""),
+        array("nombre" => "David", "siglas" => "D", "papel" => "Base de datos, errores y soluciones", "avatar" => "")
+    ),
+    "Administrativos" => array(
+        array("nombre" => "Por confirmar", "siglas" => "?", "papel" => "La Salle Santander", "avatar" => ""),
+        array("nombre" => "Por confirmar", "siglas" => "?", "papel" => "La Salle Santander", "avatar" => ""),
+        array("nombre" => "Por confirmar", "siglas" => "?", "papel" => "La Salle Santander", "avatar" => "")
+    )
+);
+
 // Enlaces del pie
 $enlacesPie = array(
     "Acerca de" => "#",

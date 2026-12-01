@@ -5,6 +5,7 @@
 # Datos personales de los inscritos: no se suben nunca
 web/inscripciones.php
 web/inscripciones.txt
+web/videos/heyGen/
 
 # Archivos del sistema
 Thumbs.db
@@ -12,3 +13,12 @@ desktop.ini
 
 # Configuración local de Claude
 .claude/
+
+# Claves y contraseñas (para cuando conectemos la base de datos y n8n)
+web/config.local.php
+.env
+
+# Temporales de Word y PowerPoint, copias de limpieza y Python
+~$*
+*.original
+__pycache__/
