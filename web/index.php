@@ -16,14 +16,17 @@ if ($faltan <= 0) {
 
       <!-- titulo -->
       <header class="cabecera">
-        <div class="container">
-            <span class="cabecera-etiqueta">Edición 2027 · 100 % online</span>
+        <div class="container portada-composicion">
+          <div>
+            <span class="cabecera-etiqueta">III Feria Virtual · 2027</span>
             <h1><?php echo TITULO; ?></h1>
             <p><?php echo LEMA; ?></p>
-            <div class="mt-4 d-flex justify-content-center gap-3 flex-wrap">
+            <div class="portada-acciones">
                 <a href="centros.php" class="btn btn-feria btn-feria-amarillo">Ver centros</a>
                 <a href="programa.php" class="btn btn-feria btn-feria-borde">Ver programa</a>
             </div>
+        </div>
+          <div class="encuentro" aria-hidden="true"><span>BUSINESS</span><span>MATCH</span></div>
         </div>
       </header>
 

@@ -14,7 +14,7 @@ $paginaActual = basename($_SERVER["PHP_SELF"]);
         <meta name="keywords" content="feria virtual, La Salle, Business Match, centros, empresas">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="bootstrap-5.3.8-dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="hola.css" rel="stylesheet" type="text/css">
     </head>
     <body>
@@ -22,8 +22,8 @@ $paginaActual = basename($_SERVER["PHP_SELF"]);
       <!-- menu -->
       <nav class="navbar navbar-expand-lg navbar-feria sticky-top">
         <div class="container">
-            <a class="navbar-brand" href="index.php"><span class="marca-logo">LS</span> Business Match</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#MenuNav">
+            <a class="navbar-brand" href="index.php">Business Match</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#MenuNav" aria-controls="MenuNav" aria-expanded="false" aria-label="Abrir menú">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="MenuNav">

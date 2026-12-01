@@ -1,0 +1,14 @@
+# Visual Studio / VS Code
+.vs/
+.vscode/
+
+# Datos personales de los inscritos: no se suben nunca
+web/inscripciones.php
+web/inscripciones.txt
+
+# Archivos del sistema
+Thumbs.db
+desktop.ini
+
+# Configuración local de Claude
+.claude/
