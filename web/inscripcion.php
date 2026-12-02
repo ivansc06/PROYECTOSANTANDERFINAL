@@ -1,77 +1,52 @@
 <?php
 $tituloPagina = "Inscripción";
 require_once "config.php";
-require_once "funciones.php";
+require_once __DIR__ . '/bd.php';
 
-$centros = leerCentros();
+$centros = [];
+$totalInscritos = null;
+$mensaje = '';
+$tipo = 'danger';
+$nombre = '';
+$email = '';
+$centroElegido = '';
+$enviado = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 
-// guardar la inscripcion
-// cada linea: fecha|nombre|correo|centro
-$mensaje = "";
-$tipo = "";
-$nombre = "";
-$email = "";
-$centroElegido = "";
+if ($enviado) {
+    $nombre = trim(is_string($_POST['nombre'] ?? null) ? $_POST['nombre'] : '');
+    $email = trim(is_string($_POST['email'] ?? null) ? $_POST['email'] : '');
+    $centroElegido = is_string($_POST['centro'] ?? null) ? $_POST['centro'] : '';
+}
 
-if (isset($_POST["enviar"])) {
-    $nombre = trim($_POST["nombre"]);
-    $email = trim($_POST["email"]);
-    $centroElegido = $_POST["centro"];
+try {
+    $bd = conectarBD();
+    $centros = $bd->query('SELECT id_centro, nombre FROM centros ORDER BY nombre')->fetchAll();
+    $totalInscritos = (int) $bd->query('SELECT COUNT(*) FROM inscripciones')->fetchColumn();
 
-    if ($nombre == "" || $email == "") {
-        $mensaje = "Rellena el nombre y el correo electrónico.";
-        $tipo = "danger";
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $mensaje = "El correo electrónico no es válido.";
-        $tipo = "danger";
-    } elseif (!in_array($centroElegido, array_column($centros, "nombre"))) {
-        $mensaje = "Elige un centro de la lista.";
-        $tipo = "danger";
-    } else {
-        // el fichero es .php y empieza con exit: si alguien lo abre en el navegador no ve los datos.
-        // Los datos van con htmlspecialchars, asi que "<?" nunca llega al fichero y no se puede meter codigo.
-        $cabecera = "<?php exit; ?>\n";
-        $limpio = array();
-        foreach (array($nombre, $email, $centroElegido) as $dato) {
-            // sin | ni saltos de linea, que son los separadores del fichero
-            $limpio[] = htmlspecialchars(str_replace(array("|", "\r", "\n"), " ", $dato), ENT_QUOTES, "UTF-8", false);
-        }
-        $fichero = fopen(FICHERO_INSCRIPCIONES, "c+");
-        $guardado = false;
-        if ($fichero && flock($fichero, LOCK_EX)) {
-            $inicio = fread($fichero, strlen($cabecera));
-            if ($inicio === "" || $inicio === false) {
-                fwrite($fichero, $cabecera);
-            }
-            // solo se escribe si el fichero empieza de verdad con la cabecera
-            if ($inicio === "" || $inicio === false || $inicio === $cabecera) {
-                fseek($fichero, 0, SEEK_END);
-                fwrite($fichero, date("Y-m-d H:i") . "|" . implode("|", $limpio) . "\n");
-                $guardado = true;
-            }
-            flock($fichero, LOCK_UN);
-        }
-        if ($fichero) {
-            fclose($fichero);
-        }
-        if ($guardado) {
-            $mensaje = "¡Inscripción guardada! Nos vemos en la feria, " . htmlspecialchars($nombre) . ".";
-            $tipo = "success";
-            $nombre = "";
-            $email = "";
-            $centroElegido = "";
+    if (!$centros) {
+        $mensaje = 'Todavía no hay centros disponibles para la inscripción.';
+    } elseif ($enviado) {
+        if (!preg_match('/\A.{1,150}\z/u', $nombre)) {
+            $mensaje = 'Introduce un nombre de entre 1 y 150 caracteres.';
+        } elseif (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $mensaje = 'El correo electrónico no es válido.';
+        } elseif (!array_key_exists($centroElegido, array_column($centros, 'nombre', 'id_centro'))) {
+            $mensaje = 'Elige un centro de la lista.';
         } else {
-            $mensaje = "No se pudo guardar la inscripción. Inténtalo más tarde.";
-            $tipo = "danger";
+            $consulta = $bd->prepare(
+                'INSERT INTO inscripciones (nombre_completo, email, id_centro) VALUES (?, ?, ?)'
+            );
+            $consulta->execute([$nombre, $email, (int) $centroElegido]);
+            $totalInscritos++;
+            $mensaje = '¡Inscripción guardada! Nos vemos en la feria, ' . $nombre . '.';
+            $tipo = 'success';
+            $nombre = $email = $centroElegido = '';
         }
     }
+} catch (RuntimeException $error) {
+    $mensaje = 'El formulario de inscripción no está disponible en este momento.';
 }
 
-// contar inscritos
-$totalInscritos = 0;
-if (file_exists(FICHERO_INSCRIPCIONES)) {
-    $totalInscritos = count(file(FICHERO_INSCRIPCIONES)) - 1; // la primera linea es el exit
-}
 
 require "header.php";
 ?>
@@ -80,7 +55,9 @@ require "header.php";
         <div class="container">
             <h2 class="titulo-seccion">Inscríbete</h2>
             <p class="subtitulo-seccion">
-                <?php if ($totalInscritos == 0) { ?>
+                <?php if ($totalInscritos === null) { ?>
+                    Inscripción a la feria.
+                <?php } elseif ($totalInscritos === 0) { ?>
                     Sé la primera persona en inscribirte.
                 <?php } elseif ($totalInscritos == 1) { ?>
                     Ya hay 1 persona inscrita. ¡Reserva tu plaza!
@@ -91,27 +68,29 @@ require "header.php";
             <div class="row justify-content-center">
                 <div class="col-12 col-md-8 col-lg-6">
                     <?php if ($mensaje != "") { ?>
-                        <div class="alert alert-<?php echo $tipo; ?>"><?php echo $mensaje; ?></div>
+                        <div class="alert alert-<?php echo $tipo; ?>"><?php echo htmlspecialchars($mensaje, ENT_QUOTES, "UTF-8"); ?></div>
                     <?php } ?>
                     <form method="post" action="inscripcion.php" class="formulario">
                         <div class="mb-3">
                             <label for="nombre" class="form-label">Nombre completo</label>
-                            <input type="text" class="form-control" id="nombre" name="nombre" value="<?php echo htmlspecialchars($nombre); ?>" required>
+                            <input type="text" class="form-control" id="nombre" name="nombre" maxlength="150" value="<?php echo htmlspecialchars($nombre); ?>" required>
                         </div>
                         <div class="mb-3">
                             <label for="email" class="form-label">Correo electrónico</label>
-                            <input type="email" class="form-control" id="email" name="email" value="<?php echo htmlspecialchars($email); ?>" required>
+                            <input type="email" class="form-control" id="email" name="email" maxlength="254" value="<?php echo htmlspecialchars($email); ?>" required>
                         </div>
                         <div class="mb-4">
                             <label for="centro" class="form-label">Centro</label>
                             <select class="form-select" id="centro" name="centro" required>
                                 <option value="">Elige tu centro</option>
                                 <?php foreach ($centros as $centro) { ?>
-                                <option value="<?php echo $centro["nombre"]; ?>"><?php echo $centro["nombre"]; ?></option>
+                                <option value="<?php echo (int) $centro['id_centro']; ?>"<?php if ($centroElegido === (string) $centro['id_centro']) { echo ' selected'; } ?>>
+                                    <?php echo htmlspecialchars($centro['nombre'], ENT_QUOTES, 'UTF-8'); ?>
+                                </option>
                                 <?php } ?>
                             </select>
                         </div>
-                        <button type="submit" name="enviar" class="btn btn-feria w-100">Enviar inscripción</button>
+                        <button type="submit" name="enviar" class="btn btn-feria w-100"<?php if (!$centros) { echo " disabled"; } ?>>Enviar inscripción</button>
                     </form>
                 </div>
             </div>
