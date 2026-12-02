@@ -239,66 +239,76 @@ div.centro-imagen { display: flex; justify-content: center; padding-top: 3.5rem;
 }
 .pie:has(.creadores) { padding-top: 0; }
 
-/* programa */
-.programa-scroll {
-    overflow-x: auto;
-    padding-bottom: 1rem;
-}
+programa-v { max-width: 760px; margin: 2rem auto 0; }
 
-.programa {
-    display: flex;
+.pv-fila {
+    display: grid;
+    grid-template-columns: 78px 40px minmax(0, 1fr);
+    align-items: start;
     position: relative;
-    min-width: 900px;
-    padding-top: 1rem;
+    padding-bottom: 14px;
 }
 
-/* linea azul que une los puntos */
-.programa::before {
+.pv-fila:not(:last-child)::before {
     content: "";
     position: absolute;
-    top: 34px;
-    left: 8%;
-    right: 8%;
-    height: 6px;
-    background-color: var(--azul);
-    border-radius: 3px;
+    left: 96px;
+    top: 40px;
+    bottom: -2px;
+    width: 4px;
+    background: repeating-linear-gradient(180deg, #2160b0 0 8px, transparent 8px 14px);
 }
 
-.programa-paso {
-    flex: 1;
-    text-align: center;
-    position: relative;
-    padding: 0 0.5rem;
-}
-
-.programa-punto {
-    width: 42px;
-    height: 42px;
-    margin: 0 auto 1rem auto;
-    background-color: var(--amarillo);
-    color: var(--azul);
-    border: 4px solid var(--blanco);
-    border-radius: 50%;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-
-}
-
-.programa-hora {
-    display: block;
-    color: var(--gris);
-    font-size: 0.9rem;
-    font-weight: 600;
-}
-
-.programa-titulo {
-    display: block;
-    color: var(--azul);
-    font-size: 0.95rem;
+.pv-hora {
+    font-size: 1.4rem;
     font-weight: 700;
+    color: #00205b;
+    text-align: right;
+    padding-right: 10px;
+    line-height: 40px;
+}
+
+.pv-punto {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #ffd400;
+    color: #00205b;
+    font-weight: 800;
+    box-shadow: 0 0 0 5px rgba(255, 212, 0, .28);
+    transition: transform .25s;
+    z-index: 1;
+}
+.pv-fila:hover .pv-punto { transform: scale(1.15) rotate(-8deg); }
+
+.pv-card {
+    margin-left: 12px;
+    padding: .7rem 1rem;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: #fff;
+    border-left: 4px solid #ffd400;
+    border-radius: 0 12px 12px 0;
+    box-shadow: 0 4px 14px rgba(0, 32, 91, .10);
+    transition: transform .25s;
+}
+.pv-fila:hover .pv-card { transform: translateX(6px); }
+
+.pv-ico { font-size: 1.6rem; line-height: 1; color: #2160b0; }
+.pv-t { margin: 0; color: #2160b0; font-weight: 700; }
+.pv-d { margin: .15rem 0 0; font-size: .85rem; color: #5b6472; }
+
+@media (max-width: 520px) {
+    .pv-fila { grid-template-columns: 56px 40px minmax(0, 1fr); }
+    .pv-fila:not(:last-child)::before { left: 74px; }
+    .pv-hora { font-size: 1.05rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pv-punto, .pv-card { transition: none; }
 }
 
 /* foros */
@@ -313,7 +323,7 @@ div.centro-imagen { display: flex; justify-content: center; padding-top: 3.5rem;
 
 .foro-imagen {
     width: 100%;
-    height: 120px;
+    height: 180px;
     object-fit: cover;
     background: linear-gradient(135deg, var(--azul-oscuro), var(--azul));
     color: var(--amarillo);

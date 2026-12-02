@@ -33,12 +33,12 @@ $programa = array(
 
 // Foros de otros años
 $foros = array(
-    array("tipo" => "Conferencia", "anio" => 2025, "titulo" => "Cómo captar al público", "texto" => "Una charla para abrir la feria con empresas y centros.", "imagen" => "ejemplo-foro-1.svg"),
-    array("tipo" => "Mesa redonda", "anio" => 2025, "titulo" => "Hablan los expertos", "texto" => "Profesionales del sector responden a las preguntas del alumnado.", "imagen" => "ejemplo-foro-2.svg"),
-    array("tipo" => "Presentación", "anio" => 2026, "titulo" => "Proyectos innovadores", "texto" => "Los centros muestran sus ideas más innovadoras.", "imagen" => "ejemplo-foro-3.svg"),
-    array("tipo" => "Networking", "anio" => 2026, "titulo" => "Centros y empresas", "texto" => "Encuentros en grupos pequeños para crear contactos.", "imagen" => "ejemplo-foro-4.svg"),
-    array("tipo" => "Taller", "anio" => 2026, "titulo" => "Aprender haciendo", "texto" => "Ejemplos reales de empresa para practicar.", "imagen" => "ejemplo-foro-5.svg"),
-    array("tipo" => "Charla", "anio" => 2026, "titulo" => "Charla distendida", "texto" => "Una conversación relajada para cerrar la jornada.", "imagen" => "ejemplo-foro-6.svg")
+    array("tipo" => "Conferencia", "anio" => 2025, "titulo" => "Cómo captar al público", "texto" => "Una charla para abrir la feria con empresas y centros.", "imagen" => "conferencia.png"),
+    array("tipo" => "Mesa redonda", "anio" => 2025, "titulo" => "Hablan los expertos", "texto" => "Profesionales del sector responden a las preguntas del alumnado.", "imagen" => "mesa-redonda.png"),
+    array("tipo" => "Presentación", "anio" => 2026, "titulo" => "Proyectos innovadores", "texto" => "Los centros muestran sus ideas más innovadoras.", "imagen" => "presentacion.png"),
+    array("tipo" => "Networking", "anio" => 2026, "titulo" => "Centros y empresas", "texto" => "Encuentros en grupos pequeños para crear contactos.", "imagen" => "networkin.png"),
+    array("tipo" => "Taller", "anio" => 2026, "titulo" => "Aprender haciendo", "texto" => "Ejemplos reales de empresa para practicar.", "imagen" => "taller.png"),
+    array("tipo" => "Charla", "anio" => 2026, "titulo" => "Charla distendida", "texto" => "Una conversación relajada para cerrar la jornada.", "imagen" => "charla.png")
 );
 
 // Reels (si "video" esta vacio sale la imagen)
