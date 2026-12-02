@@ -45,3 +45,56 @@ function leerCiudades($centros) {
     sort($ciudades);
     return $ciudades;
 }
+
+// lee empresas.txt: una linea por empresa SIMULADA
+// nombre|sector|descripcion|centro|logo|sala virtual (las lineas con # son comentarios)
+// el id de cada empresa es su numero de linea valida (1, 2, 3...)
+function leerEmpresas() {
+    $empresas = array();
+    if (!is_readable(FICHERO_EMPRESAS)) {
+        return $empresas;
+    }
+    foreach (file(FICHERO_EMPRESAS, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $linea) {
+        $linea = trim($linea);
+        if ($linea == "" || $linea[0] == "#") {
+            continue;
+        }
+        $campos = array_map("trim", explode("|", $linea));
+        if (count($campos) != 6 || $campos[0] == "") {
+            continue;
+        }
+        // solo enlaces http o https; si no, se deja como "#" (enlace por confirmar)
+        $sala = $campos[5];
+        if (!filter_var($sala, FILTER_VALIDATE_URL) || !preg_match("#^https?://#i", $sala)) {
+            $sala = "#";
+        }
+        $empresas[] = array(
+            "id" => count($empresas) + 1,
+            "nombre" => htmlspecialchars($campos[0]),
+            "sector" => htmlspecialchars($campos[1]),
+            "info" => htmlspecialchars($campos[2]),
+            "centro" => htmlspecialchars($campos[3]),
+            "logo" => basename($campos[4]),
+            "sala" => htmlspecialchars($sala),
+            "siglas" => htmlspecialchars(mb_strtoupper(mb_substr($campos[0], 0, 2)))
+        );
+    }
+    return $empresas;
+}
+
+// una empresa por su id, o null si no existe
+function buscarEmpresa($id) {
+    foreach (leerEmpresas() as $empresa) {
+        if ($empresa["id"] == $id) {
+            return $empresa;
+        }
+    }
+    return null;
+}
+
+// fecha y hora del evento en formato de calendario (UTC): 20270203T090000Z
+function fechaCalendario($fecha, $hora) {
+    $d = new DateTime($fecha . " " . $hora . ":00", new DateTimeZone("Europe/Madrid"));
+    $d->setTimezone(new DateTimeZone("UTC"));
+    return $d->format("Ymd\THis\Z");
+}

@@ -1,0 +1,10 @@
+# Empresas SIMULADAS de ejemplo (no son reales). Una línea por empresa, en UTF-8.
+# nombre|sector|descripción|centro (igual que en centros.txt)|logo (archivo de img/, puede quedar vacío)|sala virtual (URL o #)
+Tech Solutions|Tecnología|Empresa simulada de ejemplo dedicada al desarrollo de software a medida.|Colegio La Salle Santander||#
+EcoFuture|Sostenibilidad|Empresa simulada de ejemplo con soluciones sostenibles para el hogar y la oficina.|La Salle Santo Ángel||#
+Digital Marketing|Marketing|Empresa simulada de ejemplo de servicios digitales y gestión de redes sociales.|La Salle Manlleu||#
+Verde Urbano|Hostelería|Empresa simulada de ejemplo de cafetería con producto de proximidad.|La Salle Barceloneta||#
+Montaña Sport|Deporte|Empresa simulada de ejemplo de material deportivo para actividades al aire libre.|Colegio San Juan Bautista||#
+Pixel Studio|Diseño|Empresa simulada de ejemplo de diseño gráfico y creación de logotipos.|Colegio La Salle Santander||#
+Logística Exprés|Transporte|Empresa simulada de ejemplo de reparto de paquetes en el área urbana.|La Salle Santo Ángel||#
+Taller Creativo|Artesanía|Empresa simulada de ejemplo de regalos personalizados hechos a mano.|La Salle Manlleu||#

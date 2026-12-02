@@ -26,3 +26,31 @@ web/config.local.php
 ~$*
 *.original
 __pycache__/
+# Voces clonadas y vídeos del equipo: van por FileZilla, no al git
+web/audios/
+web/videos/
+
+# Carpetas privadas de la web (base SQLite y subidas de empresas)
+/datos/
+/subidas/
+
+
+# Originales y capturas que se conservan para revisión local
+/material/imagenesInterfaz/
+/material/WhatsApp Image *.jpeg
+/material/Solicitud de Desarrollo y Mejoras Web*.pdf
+/docs/proceso/antes/
+/docs/proceso/despues/
+
+# Fotografías de centros con alumnado visible
+/web/img/red-centros/6.webp
+/web/img/red-centros/9.webp
+/web/img/red-centros/10.webp
+/web/img/red-centros/12.webp
+/web/img/red-centros/15.webp
+/web/img/red-centros/20.webp
+/web/img/red-centros/21.webp
+/web/img/red-centros/24.webp
+/web/img/red-centros/28.webp
+/web/img/red-centros/29.webp
+/web/img/red-centros/31.webp

@@ -15,32 +15,48 @@ if ($faltan <= 0) {
 ?>
 
       <!-- titulo -->
-      <header class="cabecera">
+      <header class="cabecera portada-3d">
+        <!-- escena 3D (js/escena-portada.js); sin WebGL, imagen fija -->
+        <div class="escena-portada" data-escena-portada aria-hidden="true"></div>
         <div class="container portada-composicion">
-          <div>
+          <div class="portada-texto">
             <span class="cabecera-etiqueta">III Feria Virtual · 2027</span>
             <h1><?php echo TITULO; ?></h1>
+            <p class="portada-subtitulo"><?php echo SUBTITULO; ?></p>
             <p><?php echo LEMA; ?></p>
             <div class="portada-acciones">
-                <a href="centros.php" class="btn btn-feria btn-feria-amarillo">Ver centros</a>
-                <a href="programa.php" class="btn btn-feria btn-feria-borde">Ver programa</a>
+                <a href="registro.php" class="btn btn-feria btn-inscripcion btn-grande">Inscríbete como Visitante</a>
+                <a href="centros.php#stands-feria" class="btn btn-feria btn-feria-borde btn-grande">Acceder a los Stands</a>
             </div>
         </div>
-          <div class="encuentro" aria-hidden="true"><span>BUSINESS</span><span>MATCH</span></div>
         </div>
+        <span class="portada-pista" aria-hidden="true">Desliza</span>
       </header>
 
+      <section class="recorrido-feria" aria-labelledby="recorrido-titulo">
+        <div class="container recorrido-interior">
+          <div class="recorrido-foto">
+            <h2 id="recorrido-titulo">Explora la feria</h2>
+          </div>
+          <div class="recorrido-enlaces">
+            <a href="centros.php#titulo-red"><strong>Explora los centros La Salle</strong><span>Ubicación y estudios del directorio</span></a>
+            <a href="programa.php"><strong>Recorre el programa</strong><span>Explora las citas en el mapa de la feria</span></a>
+            <a href="concursos.php"><strong>Descubre los concursos</strong><span>Vídeos y propuestas creativas</span></a>
+          </div>
+        </div>
+      </section>
+
       <!-- contador -->
-      <section class="contador-zona">
+      <section class="contador-zona" data-anim="aparecer">
         <div class="container">
             <h2><?php echo $textoContador; ?></h2>
-            <div class="contador">
+            <div class="contador" role="timer" aria-live="off" aria-label="Cuenta atrás hasta el 3 de febrero de 2027">
                 <div class="contador-caja"><span class="contador-numero" id="dias">00</span><span class="contador-texto">Días</span></div>
                 <div class="contador-caja"><span class="contador-numero" id="horas">00</span><span class="contador-texto">Horas</span></div>
                 <div class="contador-caja"><span class="contador-numero" id="minutos">00</span><span class="contador-texto">Minutos</span></div>
                 <div class="contador-caja"><span class="contador-numero" id="segundos">00</span><span class="contador-texto">Segundos</span></div>
             </div>
-            <a href="inscripcion.php" class="inscribete">Inscríbete</a>
+            <a href="registro.php" class="inscribete">Inscríbete como Visitante</a>
         </div>
       </section>
 

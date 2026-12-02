@@ -2,6 +2,8 @@
 (function () {
     // Para activar a Iván o David: su dibujo en img/avatar/<carpeta>.png,
     // sus audios en audios/<carpeta>/ y poner listo: true
+    const scriptUrl = document.currentScript.src;
+    const recurso = ruta => new URL(ruta, scriptUrl).href;
     const AVATARES = [
         { nombre: "Diego", carpeta: "diego", listo: true },
         { nombre: "Iván", carpeta: "ivan", listo: true },
@@ -18,9 +20,9 @@
     // El orden importa: se usa la primera que coincide.
     const RESPUESTAS = {
         inscripcion: {
-            audio: "inscribite.mp3", gesto: "senalar", texto: () => "Si quieres participar, pulsa en Inscríbete.",
+            audio: "inscribite.mp3", gesto: "senalar", texto: () => "Si quieres participar, abre el registro de visitantes.",
             claves: ["inscri", "apunt", "registr", "formulario", "como participo", "quiero participar"],
-            enlace: ["Ir al formulario", "inscripcion.php"]
+            enlace: ["Ir al formulario", "registro.php"]
         },
         programa: {
             audio: "programa.mp3", gesto: "senalar", texto: () => "En Programa tienes las actividades de la feria, paso a paso y en orden.",
@@ -146,10 +148,10 @@
         enlace.hidden = !r.enlace;
         if (r.enlace) {
             enlace.textContent = r.enlace[0];
-            enlace.href = r.enlace[1];
+            enlace.href = recurso(r.enlace[1]);
         }
         prepararAnalizador();
-        audio.src = "audios/" + avatar.carpeta + "/" + r.audio;
+        audio.src = recurso("audios/" + avatar.carpeta + "/" + r.audio);
         // si falta el audio se queda el texto escrito
         audio.play().catch(() => gesto = "reposo");
     }
@@ -158,7 +160,7 @@
         avatar = nuevo;
         audio.pause();
         selector.value = nuevo.carpeta;
-        hoja.src = "img/avatar/" + nuevo.carpeta + ".png";
+        hoja.src = recurso("img/avatar/" + nuevo.carpeta + ".png");
         cara.setAttribute("aria-label", "Avatar pixel art de " + nuevo.nombre);
         busca("small").textContent = "Asistente automático. Avatar dibujado con ayuda de IA y voz clonada de " +
             nuevo.nombre + " con HeyGen, con su consentimiento.";

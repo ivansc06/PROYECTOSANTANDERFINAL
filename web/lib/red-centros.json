@@ -1,0 +1,275 @@
+[
+  {
+    "nombre": "Colegio La Salle Santander",
+    "ciudad": "Santander (Cantabria)",
+    "estudios": [
+      "Educación Infantil",
+      "Educación Primaria",
+      "Educación Secundaria Obligatoria",
+      "Bachillerato"
+    ],
+    "fuente": "https://lasallesantander.es/proyectoeducativo/",
+    "img": "img/centro-santander.jpg",
+    "motivo": "Faro de la bahía",
+    "trazo": "M10 26h12l-2-15h-8z M11 11h10V7l-5-3-5 3z M5 8l3 1m16 0 3-1",
+    "alt": "Fotografía histórica del Colegio La Salle Santander"
+  },
+  {
+    "nombre": "La Salle Barceloneta",
+    "ciudad": "Barcelona (Barcelona)",
+    "estudios": [
+      "Actividades comerciales (Grado medio)",
+      "Electomecánica de vehículos automóviles (Grado medio)",
+      "Gestión Administrativa (Grado medio)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/la-salle-barceloneta-barcelona/23",
+    "img": "img/red-centros/barceloneta-fachada.webp",
+    "origen": "https://barceloneta.lasalle.cat/wp-content/uploads/OFERTA-NOU-BATXILLERAT-.pdf#page=1",
+    "motivo": "Vela de la Barceloneta",
+    "trazo": "M4 23h24l-5 4H9z M15 5v15H6z M18 8v12h7z",
+    "alt": "Fachada de ladrillo de La Salle Barceloneta"
+  },
+  {
+    "nombre": "La Salle Manlleu",
+    "ciudad": "Manlleu (Barcelona)",
+    "estudios": [
+      "Administración de Sistemas Informáticos en Red (Grado superior)",
+      "Administración y Finanzas (Grado superior)",
+      "Gestión Administrativa (Grado medio)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/la-salle-manlleu-barcelona/24",
+    "img": "img/red-centros/24.webp",
+    "origen": "https://centros.lasallefp.com/img/centros/24/beaec69a3893d5bc3e6e34b25cb7a81e.jpg",
+    "motivo": "Puente sobre el Ter",
+    "trazo": "M4 15h24v7h-3a4 4 0 0 0-8 0h-2a4 4 0 0 0-8 0H4z"
+  },
+  {
+    "nombre": "La Salle Santo Ángel",
+    "ciudad": "Zaragoza (Zaragoza)",
+    "estudios": [
+      "Automatización y robótica industrial (Grado superior)",
+      "Electricidad y Electrónica (FP Básica)",
+      "Fabricación de elementos metálicos (FP Básica)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/la-salle-santo-angel-zaragoza/8",
+    "img": "img/red-centros/8.webp",
+    "origen": "https://centros.lasallefp.com/img/centros/8/6d8d4b1f38bd849c79d570c9dde55330.jpg",
+    "motivo": "Torres del Pilar",
+    "trazo": "M5 25V12l3-6 3 6v13m10 0V12l3-6 3 6v13M3 26h26M12 23v-6l4-5 4 5v6"
+  },
+  {
+    "nombre": "Colegio San Juan Bautista - La Salle (Los Corrales de Buelna)",
+    "ciudad": "Corrales de Buelna, Los (Cantabria)",
+    "estudios": [
+      "Actividades comerciales (Grado medio)",
+      "Administración y Finanzas (Grado superior)",
+      "Automoción (Grado superior)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/colegio-san-juan-bautista-la-salle-los-corrales-de-buelna-cantabria/1",
+    "img": "img/red-centros/1.webp",
+    "origen": "https://centros.lasallefp.com/img/centros/1/foto_principal.jpg",
+    "motivo": "Montañas de Buelna",
+    "trazo": "M3 26l9-15 4 6 6-13 8 22z M9 16l3 2 3-2"
+  },
+  {
+    "nombre": "Escuela Profesional La Salle Paterna",
+    "ciudad": "Paterna (Valencia)",
+    "estudios": [
+      "Administración y FinanzasAdministración y Finanzas (Grado superior)",
+      "Electricidad y Electrónica (FP Básica)",
+      "Electromecánica de Vehículos Automóviles (Grado medio)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/escuela-profesional-la-salle-paterna/21",
+    "img": "img/red-centros/21.webp",
+    "origen": "https://centros.lasallefp.com/img/centros/21/f9b138806a7e26b2a058c0b8bbd96f2d.JPG",
+    "motivo": "Torre de Paterna",
+    "trazo": "M9 26l2-18h10l2 18z M10 8V5h3v2h5V5h4v3 M15 14h2"
+  },
+  {
+    "nombre": "Institución La Salle",
+    "ciudad": "Madrid (Madrid)",
+    "estudios": [
+      "Administración de Sistemas Informáticos en Red (Grado superior)",
+      "Electromecánica de Vehículos Automóviles (Grado medio)",
+      "Gestión Administrativa (Grado medio)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/institucion-la-salle-madrid/16",
+    "img": "img/red-centros/16.webp",
+    "origen": "https://centros.lasallefp.com/img/centros/16/d093c03df8eb130aa2cca4b381585b04.JPG",
+    "motivo": "Puerta de Madrid",
+    "trazo": "M3 25h26M5 24V10l11-5 11 5v14M11 24v-8a5 5 0 0 1 10 0v8"
+  },
+  {
+    "nombre": "Irungo La Salle",
+    "ciudad": "Irun (Guipúzcoa)",
+    "estudios": [
+      "Administración y Finanzas (Grado superior)",
+      "Automatización y robótica industrial (Grado superior)",
+      "Mantenimiento electromecánico (Grado medio)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/irungo-la-salle-guipuzcoa/9",
+    "img": "img/red-centros/9.webp",
+    "origen": "https://centros.lasallefp.com/img/centros/9/498aa2090d359f73a2e099807e50d567.jpg",
+    "motivo": "Paso del Bidasoa",
+    "trazo": "M3 13q13-15 26 0M3 16h26M4 23q4-3 8 0t8 0t8 0"
+  },
+  {
+    "nombre": "La Salle Berrozpe",
+    "ciudad": "Andoain (Guipúzcoa)",
+    "estudios": [
+      "Administración y Finanzas (Grado superior)",
+      "Electricidad y Electrónica (FP Básica)",
+      "Mantenimiento electromecánico (Grado medio)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/la-salle-berrozpe-guipuzcoa/10",
+    "img": "img/red-centros/10.webp",
+    "origen": "https://centros.lasallefp.com/img/centros/10/040b1c3d6ad5e19a3aefd03f37f5f09b.jpg",
+    "motivo": "Valle de Andoain",
+    "trazo": "M3 8l12 15L28 6M4 23q6-5 12 0t12 0"
+  },
+  {
+    "nombre": "La Salle Buen Pastor",
+    "ciudad": "Jerez de la Frontera (Cádiz)",
+    "estudios": [
+      "Servicios administrativos (FP Básica)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/la-salle-buen-pastor-cadiz/29",
+    "img": "img/red-centros/29.webp",
+    "origen": "https://centros.lasallefp.com/img/centros/29/8275b70958203ac738ac6f56b9b0e1e0.jpg",
+    "motivo": "Racimo de Jerez",
+    "trazo": "M16 9q0-5 6-5M8 12a3 3 0 1 1 6 0a3 3 0 1 1-6 0m8 0a3 3 0 1 1 6 0a3 3 0 1 1-6 0m-4 7a3 3 0 1 1 6 0a3 3 0 1 1-6 0M15 25h2"
+  },
+  {
+    "nombre": "La Salle FMB Arcos de la Frontera",
+    "ciudad": "Arcos de la Frontera (Cádiz)",
+    "estudios": [
+      "Administración y Finanzas (Grado superior)",
+      "Carrocería (Grado medio)",
+      "Gestión Administrativa (Grado medio)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/la-salle-fmb-arcos-de-la-frontera-cadiz/6",
+    "img": "img/red-centros/6.webp",
+    "origen": "https://centros.lasallefp.com/img/centros/6/9521a19014f4ef7bdd9dc84d8542bcf1.jpg",
+    "motivo": "Arco sobre la peña",
+    "trazo": "M4 26l5-4v-8a7 7 0 0 1 14 0v8l5 4M13 21v-7a3 3 0 0 1 6 0v7"
+  },
+  {
+    "nombre": "La Salle Girona",
+    "ciudad": "Girona (Girona)",
+    "estudios": [
+      "Sistemas Microinformáticos y Redes (Grado medio)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/la-salle-girona/15",
+    "img": "img/red-centros/15.webp",
+    "origen": "https://centros.lasallefp.com/img/centros/15/d594f7fb80ae5857e097c8a8a3d6272e.jpg",
+    "motivo": "Casas del Onyar",
+    "trazo": "M3 23h26M4 20V10l4-3 4 3v10m1 0V8l4-4 4 4v12m1 0v-8l3-3 3 3v8"
+  },
+  {
+    "nombre": "La Salle Griñón",
+    "ciudad": "Griñón (Madrid)",
+    "estudios": [
+      "Sistemas Microinformáticos y Redes (Grado medio)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/la-salle-grinon-madrid/2",
+    "img": "img/red-centros/2.webp",
+    "origen": "https://centros.lasallefp.com/img/centros/2/c32f09b6d355415221878e50ebec355a.jpg",
+    "motivo": "Trigo de Griñón",
+    "trazo": "M16 27V7m0 12q-8 0-9-7 8 1 9 7zm0-6q1-7 8-8 0 7-8 8z"
+  },
+  {
+    "nombre": "La Salle La Estrella San Asensio",
+    "ciudad": "San Asensio (La Rioja)",
+    "estudios": [
+      "Actividades Agropecuarias (FP Básica)",
+      "Técnico en Producción Agropecuaria (Grado medio)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/la-salle-la-estrella-san-asensio-la-rioja/31",
+    "img": "img/red-centros/31.webp",
+    "origen": "https://centros.lasallefp.com/img/centros/31/9d728e3d19c7055d749dce22e0544d54.jpg",
+    "motivo": "Estrella de San Asensio",
+    "trazo": "M16 3l3 8 9 1-7 6 2 9-7-5-8 5 2-9-6-6 9-1z"
+  },
+  {
+    "nombre": "La Salle Managua",
+    "ciudad": "Palencia (Palencia)",
+    "estudios": [
+      "Cocina y restauración (FP Básica)",
+      "Fabricación y montaje (FP Básica)",
+      "Peluquería y estética (FP Básica)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/la-salle-managua-palencia/30",
+    "img": "img/red-centros/30.webp",
+    "origen": "https://centros.lasallefp.com/img/centros/30/ee619d9e87bf47dfb72cd937d3ff77e8.jpg",
+    "motivo": "Arquería palentina",
+    "trazo": "M4 26V9h24v17M6 24v-7q3-7 6 0v7m2 0v-7q3-7 6 0v7m2 0v-7q2-6 4 0v7"
+  },
+  {
+    "nombre": "La Salle Mollerussa",
+    "ciudad": "Mollerussa (Lleida)",
+    "estudios": [
+      "Administración y Finanzas (Grado superior)",
+      "Automatización y robótica industrial (Grado superior)",
+      "Automoción (Grado superior)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/la-salle-mollerussa-lleida/12",
+    "img": "img/red-centros/12.webp",
+    "origen": "https://centros.lasallefp.com/img/centros/12/1bf4eee3024c5475c5bbd9026c1191e2.JPG",
+    "motivo": "Canal de Mollerussa",
+    "trazo": "M3 10h26M6 13l7 14m13-14-7 14M13 16h6m-4 6h2"
+  },
+  {
+    "nombre": "La Salle Palma",
+    "ciudad": "Palma (Baleares (Illes))",
+    "estudios": [
+      "Atención a personas en situación de dependencia (Grado medio)",
+      "Educación infantil (Grado superior)",
+      "Farmacia y Parafarmacia (Grado medio)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/la-salle-palma-islas-baleares/26",
+    "img": "img/red-centros/26.webp",
+    "origen": "https://centros.lasallefp.com/img/centros/26/25a86c0d989b9c4563a09fc086a43d1b.jpg",
+    "motivo": "Rosetón de Palma",
+    "trazo": "M16 4a12 12 0 1 1 0 24 12 12 0 0 1 0-24zm0 0v24M4 16h24M8 8l16 16M8 24L24 8"
+  },
+  {
+    "nombre": "La Salle Seu d'Urgell",
+    "ciudad": "Seu d'Urgell, La (Lleida)",
+    "estudios": [
+      "Administración y Finanzas (Grado superior)",
+      "Automoción (Grado superior)",
+      "Electromecánica de Vehículos Automóviles (Grado medio)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/la-salle-seu-d-urgell-lleida/13",
+    "img": "img/red-centros/13.webp",
+    "origen": "https://centros.lasallefp.com/img/centros/13/90126c28c70686f7283d515a3bf27980.JPG",
+    "motivo": "Pirineo de La Seu",
+    "trazo": "M3 24l10-17 5 8 3-5 8 14zM10 13l3 2 3-2"
+  },
+  {
+    "nombre": "La Salle Valladolid",
+    "ciudad": "Valladolid (Valladolid)",
+    "estudios": [
+      "Gestión Administrativa (Grado medio)",
+      "Instalaciones eléctricas y automáticas (Grado medio)",
+      "Servicios administrativos (FP Básica)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/la-salle-valladolid/20",
+    "img": "img/red-centros/20.webp",
+    "origen": "https://centros.lasallefp.com/img/centros/20/7232669008698f5174ab2437a1308144.JPG",
+    "motivo": "Plaza porticada",
+    "trazo": "M3 10l13-5 13 5M4 12h24M7 14v9m6-9v9m6-9v9m6-9v9M4 26h24"
+  },
+  {
+    "nombre": "La Salle Viña",
+    "ciudad": "Cádiz (Cádiz)",
+    "estudios": [
+      "Servicios administrativos (FP Básica)"
+    ],
+    "fuente": "https://centros.lasallefp.com/centros/la-salle-vina-cadiz/28",
+    "img": "img/red-centros/28.webp",
+    "origen": "https://centros.lasallefp.com/img/centros/28/cc74fa1b72548f149f580fa1d3cdb4c9.JPG",
+    "motivo": "Olas de La Viña",
+    "trazo": "M3 10q5-6 10 0t10 0l5-2M3 17q5-6 10 0t10 0l5-2M3 24q5-6 10 0t10 0l5-2"
+  }
+]
