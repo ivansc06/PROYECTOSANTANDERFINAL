@@ -54,8 +54,8 @@ $reels = array(
 $creadores = array(
     "Informáticos" => array(
         array("nombre" => "Diego", "siglas" => "D", "papel" => "Estructura, documentación y uso de la IA", "avatar" => "diego.png"),
-        array("nombre" => "Iván", "siglas" => "I", "papel" => "PHP, funcionamiento y GitHub", "avatar" => ""),
-        array("nombre" => "David", "siglas" => "D", "papel" => "Base de datos, errores y soluciones", "avatar" => "")
+        array("nombre" => "Iván", "siglas" => "I", "papel" => "PHP, funcionamiento y GitHub", "avatar" => "ivan.png"),
+        array("nombre" => "David", "siglas" => "D", "papel" => "Base de datos, errores y soluciones", "avatar" => "david.png")
     ),
     "Administrativos" => array(
         array("nombre" => "Por confirmar", "siglas" => "?", "papel" => "La Salle Santander", "avatar" => ""),

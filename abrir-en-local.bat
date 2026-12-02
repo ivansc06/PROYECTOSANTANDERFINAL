@@ -6,7 +6,7 @@ if not exist "%FERIA_PHP%" (
     pause
     exit /b 1
 )
-echo Abre http://127.0.0.1:8080 en el navegador.
+echo Abre http://127.0.0.1:8088 en el navegador.
 echo Para detener el servidor, pulsa Ctrl+C.
-"%FERIA_PHP%" -S 127.0.0.1:8080 -t "%~dp0web"
+"%FERIA_PHP%" -S 127.0.0.1:8088 -t "%~dp0web"
 if errorlevel 1 pause

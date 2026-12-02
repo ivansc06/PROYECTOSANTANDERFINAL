@@ -4,8 +4,8 @@
     // sus audios en audios/<carpeta>/ y poner listo: true
     const AVATARES = [
         { nombre: "Diego", carpeta: "diego", listo: true },
-        { nombre: "Iván", carpeta: "ivan", listo: false },
-        { nombre: "David", carpeta: "david", listo: false }
+        { nombre: "Iván", carpeta: "ivan", listo: true },
+        { nombre: "David", carpeta: "david", listo: true }
     ];
     const disponibles = AVATARES.filter(a => a.listo);
     let avatar = disponibles[0];
