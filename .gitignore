@@ -5,7 +5,11 @@
 # Datos personales de los inscritos: no se suben nunca
 web/inscripciones.php
 web/inscripciones.txt
-web/videos/heyGen/
+material/videos
+material/audios
+
+# Vídeos (pesan mucho; van fuera de web/ y no se suben al git)
+*.mp4
 
 # Archivos del sistema
 Thumbs.db
