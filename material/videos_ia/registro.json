@@ -1,0 +1,39 @@
+[
+ {
+  "clave": "pitch",
+  "archivo": "pitch.mp4",
+  "modelo": "gemini-omni-1.2-flash",
+  "formato": {
+   "type": "video",
+   "aspect_ratio": "9:16",
+   "duration": "8s",
+   "resolution": "720p"
+  },
+  "fecha": "2026-12-03T09:37:27",
+  "segundos_de_espera": 32,
+  "bytes": 3092570,
+  "uso": {
+   "initial_input_tokens": 101,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 101
+    }
+   ],
+   "output_tokens_by_modality": [
+    {
+     "modality": "video",
+     "tokens": 46336
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_input_tokens": 101,
+   "total_output_tokens": 46336,
+   "total_thought_tokens": 765,
+   "total_tokens": 47202,
+   "total_tool_use_tokens": 0
+  },
+  "coste_estimado_usd": 0.56,
+  "prompt": "Isometric toy-style cutaway of a small glass elevator going up a colorful building; inside, a paper-craft character holds a glowing yellow speech bubble. Pastel blue, turquoise and yellow, soft shadows, smooth upward camera. A warm, friendly narrator speaks in Spanish from Spain, saying exactly: \"Una frase. Diez segundos. Tu idea tiene que convencer antes de que acabe el ascensor.\" No on-screen text, no letters, no people, no logos, no brands."
+ }
+]

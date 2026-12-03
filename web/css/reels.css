@@ -112,10 +112,9 @@ h1.titular-reel, h2.titular-reel {
 /* deriva lenta de la escena (R3): 12 s ida y vuelta, sin salto (R10) */
 .escena-portada.escena-lista { animation: reel-deriva var(--reel-deriva) ease-in-out infinite alternate; will-change: transform; }
 
-/* un solo coral por pantalla (R8): el botón del asistente pasa a blanco y tinta */
-.asistente .asistente-abrir,
-.asistente .asistente-abrir:hover { background: #fff; border-color: var(--tinta); color: var(--tinta); }
-.asistente .asistente-abrir:hover { background: var(--tinta); color: #fff; }
+/* «¿Te ayudo?» en coral, como «Inscríbete» (petición de Diego del 02/12); texto tinta, 5,3:1 */
+.asistente .asistente-abrir { background: var(--coral, #ff6b4a); border-color: var(--coral, #ff6b4a); color: var(--tinta, #0e2a3b); }
+.asistente .asistente-abrir:hover { background: var(--tinta, #0e2a3b); border-color: var(--tinta, #0e2a3b); color: #fff; }
 /* hover rápido con rebote en el botón principal */
 .portada-acciones .btn, .inscribete { transition: transform var(--reel-hover) var(--reel-rebote), background-color 150ms, color 150ms, box-shadow 150ms; }
 .portada-acciones .btn:hover { transform: translateY(-3px) scale(1.03); }
