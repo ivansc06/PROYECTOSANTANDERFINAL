@@ -60,13 +60,13 @@ $totalPiezas = count($piezas);
                         $esClave = $w == count($palabras) - 1 ? ' class="clave"' : '';
                         $subtitulo .= '<span' . $esClave . ' style="--w:' . $w . '">' . h($palabra) . '</span> ';
                     }
-                    $archivoVideo = "videos/concursos/" . $clave . ".webm";
+                    // Vídeos generados con IA: .mp4 (suben por FTP). Si falta, se acepta un .webm antiguo.
+                    $archivoVideo = "videos/concursos/" . $clave . ".mp4";
                     $posterVideo = "img/concursos/" . $clave . ".jpg";
-                    $tipoVideo = "video/webm";
-                    // acepta también .mp4 (vídeos generados con IA que se suben por FTP)
-                    if (!is_file(__DIR__ . "/" . $archivoVideo) && is_file(__DIR__ . "/videos/concursos/" . $clave . ".mp4")) {
-                        $archivoVideo = "videos/concursos/" . $clave . ".mp4";
-                        $tipoVideo = "video/mp4";
+                    $tipoVideo = "video/mp4";
+                    if (!is_file(__DIR__ . "/" . $archivoVideo) && is_file(__DIR__ . "/videos/concursos/" . $clave . ".webm")) {
+                        $archivoVideo = "videos/concursos/" . $clave . ".webm";
+                        $tipoVideo = "video/webm";
                     }
                     $hayVideo = is_file(__DIR__ . "/" . $archivoVideo);
                     $numero = sprintf("%02d", $n + 1);

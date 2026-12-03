@@ -35,5 +35,116 @@
   },
   "coste_estimado_usd": 0.56,
   "prompt": "Isometric toy-style cutaway of a small glass elevator going up a colorful building; inside, a paper-craft character holds a glowing yellow speech bubble. Pastel blue, turquoise and yellow, soft shadows, smooth upward camera. A warm, friendly narrator speaks in Spanish from Spain, saying exactly: \"Una frase. Diez segundos. Tu idea tiene que convencer antes de que acabe el ascensor.\" No on-screen text, no letters, no people, no logos, no brands."
+ },
+ {
+  "clave": "detras",
+  "archivo": "detras.mp4",
+  "modelo": "gemini-omni-1.2-flash",
+  "formato": {
+   "type": "video",
+   "aspect_ratio": "9:16",
+   "duration": "8s",
+   "resolution": "720p"
+  },
+  "fecha": "2026-12-03T09:38:28",
+  "segundos_de_espera": 29,
+  "bytes": 2625471,
+  "uso": {
+   "initial_input_tokens": 104,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 104
+    }
+   ],
+   "output_tokens_by_modality": [
+    {
+     "modality": "video",
+     "tokens": 46336
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_input_tokens": 104,
+   "total_output_tokens": 46336,
+   "total_thought_tokens": 672,
+   "total_tokens": 47112,
+   "total_tool_use_tokens": 0
+  },
+  "coste_estimado_usd": 0.56,
+  "prompt": "Isometric toy-style design studio in cutaway: a sketch on a desk becomes a finished poster, pencils and paint pots moving by themselves, a small spotlight turns on. Pastel palette with blue and yellow accents, soft light, slow camera orbit. A warm, friendly narrator speaks in Spanish from Spain, saying exactly: \"Antes del cartel, hay un boceto. Antes del éxito, hay mucho trabajo que no se ve.\" No on-screen text, no letters, no people, no logos, no brands."
+ },
+ {
+  "clave": "spot",
+  "archivo": "spot.mp4",
+  "modelo": "gemini-omni-1.2-flash",
+  "formato": {
+   "type": "video",
+   "aspect_ratio": "9:16",
+   "duration": "8s",
+   "resolution": "720p"
+  },
+  "fecha": "2026-12-03T09:39:04",
+  "segundos_de_espera": 35,
+  "bytes": 3741352,
+  "uso": {
+   "initial_input_tokens": 98,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 98
+    }
+   ],
+   "output_tokens_by_modality": [
+    {
+     "modality": "video",
+     "tokens": 46336
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_input_tokens": 98,
+   "total_output_tokens": 46336,
+   "total_thought_tokens": 1223,
+   "total_tokens": 47657,
+   "total_tool_use_tokens": 0
+  },
+  "coste_estimado_usd": 0.56,
+  "prompt": "Isometric toy-style miniature film set: a clapperboard closes, a tiny story plays in three beats on three connected stages (start, change, end), warm yellow light, turquoise sea in the background. Smooth sideways camera. A warm, friendly narrator speaks in Spanish from Spain, saying exactly: \"Tres pulsos para contar una historia: empieza, cambia y termina con ganas de más.\" No on-screen text, no letters, no people, no logos, no brands."
+ },
+ {
+  "clave": "socio",
+  "archivo": "socio.mp4",
+  "modelo": "gemini-omni-1.2-flash",
+  "formato": {
+   "type": "video",
+   "aspect_ratio": "9:16",
+   "duration": "8s",
+   "resolution": "720p"
+  },
+  "fecha": "2026-12-03T09:39:36",
+  "segundos_de_espera": 31,
+  "bytes": 3627368,
+  "uso": {
+   "initial_input_tokens": 106,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 106
+    }
+   ],
+   "output_tokens_by_modality": [
+    {
+     "modality": "video",
+     "tokens": 46336
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_input_tokens": 106,
+   "total_output_tokens": 46336,
+   "total_thought_tokens": 734,
+   "total_tokens": 47176,
+   "total_tool_use_tokens": 0
+  },
+  "coste_estimado_usd": 0.56,
+  "prompt": "Isometric toy-style map with two small cities, one inland and one by the sea, two golden constellation stars drawing a line toward each other and joining into one bigger star. Pastel blue, turquoise and yellow, soft shadows, slow top-down camera. A warm, friendly narrator speaks in Spanish from Spain, saying exactly: \"Zaragoza y Santander, dos ciudades, un mismo reto: encontrar al socio que complete tu idea.\" No on-screen text, no letters, no people, no logos, no brands."
  }
 ]
