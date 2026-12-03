@@ -54,3 +54,10 @@ web/videos/
 /web/img/red-centros/28.webp
 /web/img/red-centros/29.webp
 /web/img/red-centros/31.webp
+
+# Bases de datos locales (SQLite) y la página de diagnóstico temporal: nunca al repo
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.db
+web/diagnostico.php

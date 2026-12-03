@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/lib/auth.php';
+$bdCaida = !bd_disponible();   // sin base de datos no se puede entrar ni crear cuenta, pero la página carga
 
 // a dónde volver después de entrar (solo páginas de esta carpeta, ver volver_seguro)
 $volverPedido = is_string($_POST['volver'] ?? $_GET['volver'] ?? null) ? ($_POST['volver'] ?? $_GET['volver']) : '';
@@ -11,7 +12,7 @@ if ($cuenta) {
     redirigir($destino($cuenta));
 }
 $error = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$bdCaida) {
     exigir_csrf();
     $acceso = login(campo_post('email'), campo_post('clave'));
     if ($acceso['ok']) {
@@ -33,6 +34,9 @@ require __DIR__ . '/header.php';
         <p class="acceso-sub">Entra para votar y seguir la feria.</p>
         <?php flash_mostrar(); ?>
         <?php if ($error) { ?><p class="acceso-error" role="alert" id="error-acceso"><?= h($error === MSG_LOGIN_MAL ? 'El correo o la contraseña no coinciden. Revísalos y prueba otra vez.' : $error) ?></p><?php } ?>
+        <?php if ($bdCaida) { ?>
+        <p class="acceso-error" role="alert"><?= h(AVISO_SIN_BD) ?></p>
+        <?php } else { ?>
         <form method="post" class="acceso-form">
             <?= csrf_campo() ?>
             <?php if ($volver !== '') { ?><input type="hidden" name="volver" value="<?= h($volver) ?>"><?php } ?>
@@ -45,6 +49,7 @@ require __DIR__ . '/header.php';
             </div>
             <button type="submit" class="btn btn-acceso">Entrar</button>
         </form>
+        <?php } ?>
         <p class="acceso-pie">¿Primera vez? <a href="registro.php<?= h($sufijo) ?>">Crea tu cuenta</a></p>
     </div>
 </div></section>

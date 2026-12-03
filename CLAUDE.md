@@ -12,7 +12,8 @@ Si el plan v2 y los documentos anteriores (`docs/entregas/`, `docs/guia-feria.ht
 - `base_datos.sql`: esquema MySQL (se importa una vez en el servidor). La web usa **una sola conexión: `db()` de `web/lib/db.php`**, que lee `DB_DSN`, `DB_USUARIO` y `DB_CLAVE` de `web/config.local.php` (plantilla: `config.local.example.php`). Sin ese archivo, en local usa SQLite.
 - Librerías (three.js, GSAP, Lenis…) en `web/vendor/` con la versión fijada: **nada de CDN**, la red del centro puede no tener internet.
 - Rutas de recursos siempre relativas: en el servidor el contenido de `web/` es la raíz del sitio (`/var/www/Grupo8`), en el repo vive en `/web/`.
-- Servidor: web en http://172.26.10.1:8088/ (carpeta `/var/www/Grupo8`, con MySQL), FTP con FileZilla al host 172.26.10.1 (solo desde la red del centro). Se sube el CONTENIDO de `web/`, no la carpeta `web`.
+- Servidor: web en http://172.26.10.1:8088/ (carpeta `/var/www/Grupo8`, con MySQL), FTP con FileZilla al host 172.26.10.1 (solo desde la red del centro). Se sube el CONTENIDO de `web/`, no la carpeta `web`, **excluyendo `web/videos/`** (pesa y ya está arriba; solo se vuelve a subir si cambia un vídeo), `config.local.php` y `diagnostico.php`.
+- Base de datos del servidor: MySQL. Se crea importando `docs/base_datos_servidor.sql` en phpMyAdmin (no se crea sola). Si la BD falla, la web sigue con los datos de archivos y desactiva registro, acceso y votación con un aviso; el motivo queda en el `error_log` del servidor. Para investigarlo, `web/diagnostico.php` (temporal, está en `.gitignore`: súbelo, mira y bórralo del servidor).
   Las credenciales las pone Diego en el Gestor de sitios de FileZilla: nunca en archivos, git ni chat.
 - Solo contenido confirmado por la organización. El formulario de inscripción no está en la solicitud.
 - Repo público: sin claves, caras, vídeos ni datos personales (`.gitignore` ya excluye `*.mp4`, `material/videos`, `material/audios` e `inscripciones.*`).

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/lib/auth.php';
+$bdCaida = !bd_disponible();   // sin base de datos no se puede entrar ni crear cuenta, pero la página carga
 
 $volverPedido = is_string($_POST['volver'] ?? $_GET['volver'] ?? null) ? ($_POST['volver'] ?? $_GET['volver']) : '';
 $volver = $volverPedido !== '' ? volver_seguro($volverPedido) : '';
@@ -8,7 +9,7 @@ if (usuario_actual()) {
     redirigir($volver !== '' && $volver !== 'index.php' ? $volver : 'mi-cuenta.php');
 }
 $errores = [];
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$bdCaida) {
     exigir_csrf();
     // Una sola casilla para la edad (14+) y el consentimiento: las dos condiciones van escritas en su texto.
     $acepta = campo_post('acepto');
@@ -43,6 +44,9 @@ require __DIR__ . '/header.php';
                 <?php foreach ($errores as $error) { ?><p><?= h($error) ?></p><?php } ?>
             </div>
         <?php } ?>
+        <?php if ($bdCaida) { ?>
+        <p class="acceso-error" role="alert"><?= h(AVISO_SIN_BD) ?></p>
+        <?php } else { ?>
         <form class="acceso-form" method="post">
             <?= csrf_campo() ?>
             <?php if ($volver !== '') { ?><input type="hidden" name="volver" value="<?= h($volver) ?>"><?php } ?>
@@ -60,6 +64,7 @@ require __DIR__ . '/header.php';
             </div>
             <button type="submit" class="btn btn-acceso">Crear cuenta</button>
         </form>
+        <?php } ?>
         <p class="acceso-pie">¿Ya tienes cuenta? <a href="login.php<?= h($sufijo) ?>">Entra</a></p>
     </div>
 </div></section>

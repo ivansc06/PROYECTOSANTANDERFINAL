@@ -60,11 +60,39 @@ function like_escapar(string $texto): string
 }
 
 /**
+ * Los 20 centros de la red como filas con la forma de la tabla `centros`. Sirven de plan B cuando no hay base
+ * de datos. El id es el número de plaza (1..20): coincide con el que les da la instalación nueva.
+ */
+function centros_sin_bd(): array
+{
+    $filas = [];
+    foreach (CENTROS_RED as $numero => $c) {
+        $filas[] = [
+            "id" => (int) $numero, "usuario_id" => null, "nombre" => $c["nombre"], "ciudad" => $c["ciudad"],
+            "descripcion" => $c["descripcion"], "siglas" => $c["siglas"], "logo" => null, "stand_color" => $c["color"],
+            "stand_modelo" => null, "enlace_meet" => null, "telefono" => null, "direccion" => null,
+            "email_contacto" => null, "web" => $c["web"], "imagen" => $c["imagen"], "ejemplo" => 0, "creado" => null,
+        ];
+    }
+    return $filas;
+}
+
+/**
  * Lista de centros. $q busca en nombre, siglas y descripción; $ciudad filtra exacto.
  * Primero los reales, luego los de ejemplo; por nombre.
  */
 function centros_listar(string $q = "", string $ciudad = ""): array
 {
+    if (!bd_disponible()) {
+        $q = trim($q);
+        $filas = array_filter(centros_sin_bd(), static function (array $c) use ($q, $ciudad): bool {
+            $texto = $c["nombre"] . " " . $c["siglas"] . " " . $c["descripcion"];
+            return ($q === "" || mb_stripos($texto, $q, 0, "UTF-8") !== false)
+                && (trim($ciudad) === "" || $c["ciudad"] === trim($ciudad));
+        });
+        usort($filas, static fn($a, $b) => strcmp($a["nombre"], $b["nombre"]));
+        return $filas;
+    }
     $sql = "SELECT id, nombre, ciudad, descripcion, siglas, logo, stand_color, stand_modelo, enlace_meet,
                    telefono, direccion, email_contacto, web, imagen, ejemplo
             FROM centros WHERE 1 = 1";
@@ -87,6 +115,14 @@ function centros_listar(string $q = "", string $ciudad = ""): array
 
 function centro_por_id(int $id): ?array
 {
+    if (!bd_disponible()) {
+        foreach (centros_sin_bd() as $c) {
+            if ($c["id"] === $id) {
+                return $c;
+            }
+        }
+        return null;
+    }
     $st = db()->prepare("SELECT * FROM centros WHERE id = ?");
     $st->execute([$id]);
     return $st->fetch() ?: null;
@@ -95,6 +131,9 @@ function centro_por_id(int $id): ?array
 /** El centro que gestiona una cuenta de empresa (o null si no tiene). */
 function centro_de_usuario(int $usuario_id): ?array
 {
+    if (!bd_disponible()) {
+        return null;
+    }
     $st = db()->prepare("SELECT * FROM centros WHERE usuario_id = ?");
     $st->execute([$usuario_id]);
     return $st->fetch() ?: null;
@@ -103,6 +142,11 @@ function centro_de_usuario(int $usuario_id): ?array
 /** Ciudades distintas para el filtro (sin vacías). */
 function centros_ciudades(): array
 {
+    if (!bd_disponible()) {
+        $ciudades = array_unique(array_column(centros_sin_bd(), "ciudad"));
+        sort($ciudades);
+        return $ciudades;
+    }
     return db()->query("SELECT DISTINCT ciudad FROM centros WHERE ciudad IS NOT NULL AND ciudad <> '' ORDER BY ciudad")->fetchAll(PDO::FETCH_COLUMN);
 }
 
@@ -225,6 +269,9 @@ function centro_actualizar(int $centro_id, int $usuario_id, array $datos): array
 
 function videos_de_centro(int $centro_id, bool $soloAprobados = true): array
 {
+    if (!bd_disponible()) {
+        return [];
+    }
     $sql = "SELECT id, centro_id, titulo, ruta, enlace_externo, aprobado, creado FROM videos WHERE centro_id = ?"
         . ($soloAprobados ? " AND aprobado = 1" : "") . " ORDER BY id";
     $st = db()->prepare($sql);
@@ -302,6 +349,9 @@ function video_agregar(int $centro_id, int $usuario_id, string $titulo, ?string 
 
 function programa_listar(): array
 {
+    if (!bd_disponible()) {
+        return [];   // agenda_bloques() usa entonces el programa de config.php
+    }
     return db()->query(
         "SELECT p.id, p.dia, p.hora, p.hora_fin, p.bloque, p.titulo, p.descripcion, p.centro_id,
                 c.nombre AS centro_nombre, p.enlace_meet, p.enlace_externo, p.estado_confirmacion
@@ -314,6 +364,14 @@ function programa_listar(): array
 
 function categorias_listar(): array
 {
+    if (!bd_disponible()) {
+        $filas = [];
+        foreach (CATEGORIAS_VOTO as $clave => [$nombre, $descripcion]) {
+            $filas[] = ["clave" => $clave, "nombre" => $nombre, "descripcion" => $descripcion];
+        }
+        usort($filas, static fn($a, $b) => strcmp($a["nombre"], $b["nombre"]));
+        return $filas;
+    }
     return db()->query("SELECT clave, nombre, descripcion FROM categorias_voto ORDER BY nombre")->fetchAll();
 }
 
@@ -323,6 +381,9 @@ function categorias_listar(): array
  */
 function estado_votacion(): string
 {
+    if (!bd_disponible()) {
+        return 'pendiente';   // sin base de datos no se puede votar
+    }
     $st = db()->query("SELECT clave, valor FROM ajustes WHERE clave IN ('votacion_abierta', 'votacion_inicio', 'votacion_fin')");
     $a = $st->fetchAll(PDO::FETCH_KEY_PAIR);
     $modo = $a['votacion_abierta'] ?? '0';

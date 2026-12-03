@@ -251,7 +251,7 @@ function usuario_actual(bool $olvidar = false): ?array
     }
     iniciar_sesion();
     $cache = null;
-    if (!empty($_SESSION["usuario_id"])) {
+    if (!empty($_SESSION["usuario_id"]) && bd_disponible()) {
         $st = db()->prepare("SELECT id, email, rol, verificado, nombre, mayor14, creado FROM usuarios WHERE id = ?");
         $st->execute([$_SESSION["usuario_id"]]);
         $cache = $st->fetch() ?: null;

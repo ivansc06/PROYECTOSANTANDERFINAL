@@ -60,6 +60,29 @@ function db(): PDO
     return $pdo;
 }
 
+/**
+ * ¿Se puede usar la base de datos? Prueba db() una sola vez por petición. Si falla, apunta el motivo en el
+ * registro de errores del servidor (error_log) y devuelve false, SIN enseñar nada al visitante.
+ * Las páginas públicas lo usan para seguir funcionando con los datos de archivos.
+ */
+function bd_disponible(): bool
+{
+    static $estado = null;
+    if ($estado !== null) {
+        return $estado;
+    }
+    try {
+        db();
+        return $estado = true;
+    } catch (Throwable $e) {
+        error_log("feria: base de datos no disponible (" . get_class($e) . "): " . $e->getMessage());
+        return $estado = false;
+    }
+}
+
+/** Aviso amable cuando algo necesita la base de datos y no está disponible. */
+const AVISO_SIN_BD = "El registro, el acceso y la votación no están disponibles en este momento. Inténtalo de nuevo en unos minutos: el resto de la feria funciona con normalidad.";
+
 /** true si la conexión es SQLite (para las pocas consultas que cambian entre motores). */
 function db_es_sqlite(): bool
 {

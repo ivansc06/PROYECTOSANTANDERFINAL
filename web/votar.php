@@ -79,7 +79,9 @@ function lista_empresas_lectura(array $empresas, ?string $marcada = null): strin
     <?php } ?>
     <p class="visually-hidden" aria-live="polite" data-aviso-eco></p>
 
-    <?php if ($estado === 'pendiente') { ?>
+    <?php if (!bd_disponible()) { ?>
+        <p class="voto-estado" role="alert"><strong>La votación no está disponible ahora mismo.</strong> Inténtalo de nuevo en unos minutos. Mientras, echa un vistazo a las empresas que compiten.</p>
+    <?php } elseif ($estado === 'pendiente') { ?>
         <p class="voto-estado"><strong>La votación todavía no está abierta.</strong> Mientras, echa un vistazo a las empresas que compiten.</p>
     <?php } elseif ($estado === 'abierta' && $cuenta && !$esVisitante) { ?>
         <p class="voto-estado">La votación es para visitantes: las cuentas de empresa y de organización no votan.</p>
