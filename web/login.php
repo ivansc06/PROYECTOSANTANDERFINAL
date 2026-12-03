@@ -1,36 +1,51 @@
 <?php
 require_once __DIR__ . '/lib/auth.php';
+
+// a dónde volver después de entrar (solo páginas de esta carpeta, ver volver_seguro)
+$volverPedido = is_string($_POST['volver'] ?? $_GET['volver'] ?? null) ? ($_POST['volver'] ?? $_GET['volver']) : '';
+$volver = $volverPedido !== '' ? volver_seguro($volverPedido) : '';
+$destino = fn(array $u) => ($volver !== '' && $volver !== 'index.php' && $u['rol'] === 'visitante') ? $volver : pagina_de_rol($u['rol']);
+
 $cuenta = usuario_actual();
 if ($cuenta) {
-    redirigir(pagina_de_rol($cuenta['rol']));
+    redirigir($destino($cuenta));
 }
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exigir_csrf();
     $acceso = login(campo_post('email'), campo_post('clave'));
     if ($acceso['ok']) {
-        redirigir(pagina_de_rol($acceso['usuario']['rol']));
+        redirigir($destino($acceso['usuario']));
     }
     $error = $acceso['error'];
 }
-$tituloPagina = 'Iniciar sesión';
+$sufijo = $volver !== '' ? '?volver=' . rawurlencode($volver) : '';
+$tituloPagina = 'Entrar';
 require __DIR__ . '/header.php';
 ?>
-<section class="seccion"><div class="container">
-    <h1 class="titulo-seccion">Iniciar sesión</h1>
-    <p class="subtitulo-seccion">Acceso para visitantes, expositores y organización.</p>
-    <div class="col-lg-6 mx-auto">
+<section class="seccion acceso"><div class="container">
+    <div class="acceso-tarjeta">
+        <nav class="acceso-cambio" aria-label="Entrar o crear cuenta">
+            <a href="login.php<?= h($sufijo) ?>" aria-current="page">Entrar</a>
+            <a href="registro.php<?= h($sufijo) ?>">Crear cuenta</a>
+        </nav>
+        <h1 class="acceso-titulo">Hola de nuevo</h1>
+        <p class="acceso-sub">Entra para votar y seguir la feria.</p>
         <?php flash_mostrar(); ?>
-        <?php if ($error) { ?><p class="alert alert-danger" role="alert"><?= h($error) ?></p><?php } ?>
-        <form method="post" class="formulario">
+        <?php if ($error) { ?><p class="acceso-error" role="alert" id="error-acceso"><?= h($error === MSG_LOGIN_MAL ? 'El correo o la contraseña no coinciden. Revísalos y prueba otra vez.' : $error) ?></p><?php } ?>
+        <form method="post" class="acceso-form">
             <?= csrf_campo() ?>
-            <label class="form-label" for="email">Correo electrónico</label>
-            <input class="form-control mb-3" id="email" name="email" type="email" autocomplete="username" maxlength="254" required value="<?= h(campo_post('email')) ?>">
-            <label class="form-label" for="clave">Contraseña</label>
-            <input class="form-control mb-3" id="clave" name="clave" type="password" autocomplete="current-password" required>
-            <button type="submit" class="btn btn-feria">Entrar</button>
+            <?php if ($volver !== '') { ?><input type="hidden" name="volver" value="<?= h($volver) ?>"><?php } ?>
+            <label for="email">Correo</label>
+            <input id="email" name="email" type="email" autocomplete="username" inputmode="email" maxlength="254" required value="<?= h(campo_post('email')) ?>"<?= $error ? ' aria-invalid="true" aria-describedby="error-acceso"' : ' autofocus' ?>>
+            <label for="clave">Contraseña</label>
+            <div class="acceso-clave">
+                <input id="clave" name="clave" type="password" autocomplete="current-password" required<?= $error ? ' aria-invalid="true" aria-describedby="error-acceso" autofocus' : '' ?>>
+                <button type="button" class="acceso-ver" data-ver-clave="clave" aria-pressed="false" hidden>Ver</button>
+            </div>
+            <button type="submit" class="btn btn-acceso">Entrar</button>
         </form>
-        <p class="mt-3">¿Vienes a visitar la feria? <a href="registro.php">Crea tu cuenta</a>.</p>
+        <p class="acceso-pie">¿Primera vez? <a href="registro.php<?= h($sufijo) ?>">Crea tu cuenta</a></p>
     </div>
 </div></section>
 <?php require __DIR__ . '/footer.php'; ?>

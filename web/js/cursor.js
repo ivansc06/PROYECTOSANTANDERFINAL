@@ -7,8 +7,16 @@ const INTERACTIVOS = "a, button, [role='button'], summary, label, select, input[
 const TEXTO = "input:not([type='submit']):not([type='button']):not([type='checkbox']):not([type='radio']), textarea, [contenteditable='true']";
 const PUNTOS_ESTELA = 6;
 
+// El cursor animado solo existe en el inicio; en el resto de páginas se usa el cursor normal del sistema
+// (visible sobre cualquier fondo y con la mano en los elementos pulsables).
+function esInicio() {
+    const ruta = location.pathname.replace(/\/+$/, "");
+    const ultimo = ruta.split("/").pop();
+    return ultimo === "" || ultimo === "web" || ultimo === "index.php" || ultimo === "index";
+}
+
 export function iniciarCursor() {
-    if (!punteroFino() || menosMovimiento()) return;
+    if (!esInicio() || !punteroFino() || menosMovimiento()) return;
 
     const raiz = document.documentElement;
     const capa = document.createElement("div");

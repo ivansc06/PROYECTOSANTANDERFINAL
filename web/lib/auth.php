@@ -5,7 +5,7 @@
 require_once __DIR__ . "/db.php";
 
 const SESION_NOMBRE = "feria_sesion";
-const SESION_INACTIVIDAD = 1800;      // 30 min sin actividad = sesión cerrada
+const SESION_INACTIVIDAD = 3600;      // 60 min sin actividad con la cuenta abierta = sesión cerrada
 const CLAVE_MIN = 10;                 // caracteres
 const CLAVE_MAX_BYTES = 72;           // bcrypt ignora lo que pase de 72 bytes
 const INTENTOS_MAX_EMAIL = 5;         // fallos por email en la ventana
@@ -15,6 +15,8 @@ const ROLES = ["visitante", "empresa", "admin"];
 
 const MSG_LOGIN_MAL = "Email o contraseña incorrectos.";
 const MSG_BLOQUEADO = "Demasiados intentos. Espera 15 minutos y vuelve a probar.";
+const MSG_INACTIVIDAD = "Tu sesión se ha cerrado por inactividad. Vuelve a entrar para seguir.";
+const MSG_FORM_CADUCADO = "El formulario llevaba mucho rato abierto. Vuelve a enviarlo, por favor.";
 
 /* ------------------------------------------------------------------ sesión */
 
@@ -40,14 +42,25 @@ function iniciar_sesion(): void
     ]);
     session_start();
 
-    // cierre por inactividad
+    // Cierre por inactividad: SOLO si hay una cuenta dentro. Antes se aplicaba a cualquier visitante
+    // (todas las páginas abren sesión para el CSRF), y quien volvía tras 30 min sin haber entrado
+    // nunca veía «Tu sesión se ha cerrado por inactividad». Ver docs/registro-ia.md (03/12).
     $ultimo = $_SESSION["_ultimo"] ?? null;
-    if ($ultimo !== null && time() - $ultimo > SESION_INACTIVIDAD) {
+    // Un visitante sin cuenta no tiene nada que cerrar: conserva su token y su formulario de acceso sigue valiendo.
+    if ($ultimo !== null && !empty($_SESSION["usuario_id"]) && time() - (int) $ultimo > SESION_INACTIVIDAD) {
         $_SESSION = [];
         session_regenerate_id(true);
-        $_SESSION["_flash"][] = ["info", "Tu sesión se ha cerrado por inactividad."];
+        $_SESSION["_flash"][] = ["info", MSG_INACTIVIDAD];
     }
     $_SESSION["_ultimo"] = time();
+}
+
+/** Quita de la cola el aviso de inactividad (tras entrar de nuevo ya no tiene sentido). */
+function olvidar_aviso_inactividad(): void
+{
+    if (!empty($_SESSION["_flash"])) {
+        $_SESSION["_flash"] = array_values(array_filter($_SESSION["_flash"], fn($f) => ($f[1] ?? "") !== MSG_INACTIVIDAD));
+    }
 }
 
 /** IP del cliente (no se fía de cabeceras X-Forwarded-For, que puede inventar cualquiera). */
@@ -201,6 +214,7 @@ function login(string $email, string $clave, ?string $ip = null): array
     $_SESSION["usuario_id"] = (int) $fila["id"];
     $_SESSION["csrf"] = bin2hex(random_bytes(32));
     $_SESSION["_ultimo"] = time();
+    olvidar_aviso_inactividad();
     usuario_actual(true);
 
     return ["ok" => true, "usuario" => usuario_actual()];
@@ -272,7 +286,15 @@ function requiere_login(): array
     global $raizWeb;
     $u = usuario_actual();
     if ($u === null) {
-        redirigir(($raizWeb ?? "") . "login.php");
+        $destino = ($raizWeb ?? "") . "login.php";
+        // solo las páginas de la raíz de web/ (volver_seguro no admite carpetas)
+        if (($raizWeb ?? "") === "") {
+            $actual = volver_seguro(basename($_SERVER["PHP_SELF"] ?? ""));
+            if ($actual !== "index.php") {
+                $destino .= "?volver=" . rawurlencode($actual);
+            }
+        }
+        redirigir($destino);
     }
     return $u;
 }
@@ -318,12 +340,17 @@ function csrf_validar(?string $token = null): bool
     return !empty($_SESSION["csrf"]) && is_string($token) && hash_equals($_SESSION["csrf"], $token);
 }
 
-/** Rechaza un POST sin sesión y token válidos antes de procesar sus campos. */
+/**
+ * Rechaza un POST sin sesión y token válidos antes de procesar sus campos.
+ * En vez de una página en blanco con un 403, vuelve a la misma página con un aviso amable
+ * (la redirección es relativa: sirve también en admin/ y empresa/). No se procesa nada del POST.
+ */
 function exigir_csrf(): void
 {
     if (!csrf_validar()) {
-        http_response_code(403);
-        exit("La sesión del formulario ha caducado. Vuelve a abrir la página para continuar.");
+        flash("error", MSG_FORM_CADUCADO);
+        $pagina = basename($_SERVER["PHP_SELF"] ?? "") ?: "index.php";
+        redirigir(preg_match('/^[A-Za-z0-9_-]+\.php$/', $pagina) ? $pagina : "index.php");
     }
 }
 

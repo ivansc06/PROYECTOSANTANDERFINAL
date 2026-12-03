@@ -61,40 +61,47 @@ try {
         return $r["id"];
     };
 
-    /* 1. Voto duplicado y categorías distintas */
+    /* 1. Votos a empresas (web/empresas.txt): duplicados y categorías distintas */
+    $empresas = empresas_votables();
+    prueba("Se pueden votar las 20 empresas de empresas.txt", count($empresas) === 20, "hay " . count($empresas));
+    prueba("La clave de empresa es estable y sin tildes", empresa_clave("Taller Elèctric BCN") === "taller-electric-bcn" && empresa_clave("Ebro Autómata") === "ebro-automata");
+    [$e1, $e2] = array_slice(array_keys($empresas), 0, 2);
     ajuste_guardar("votacion_abierta", "1");
     $v = $cuenta("votante@prueba.test", "visitante", true);
-    prueba("Primer voto en 'mejor-stand' es OK", votar($v, $c1, "mejor-stand") === VOTO_OK);
-    prueba("Segundo voto en la misma categoría es duplicado", votar($v, $c2, "mejor-stand") === VOTO_DUPLICADO);
-    prueba("Mismo centro, misma categoría también es duplicado", votar($v, $c1, "mejor-stand") === VOTO_DUPLICADO);
-    prueba("Voto en otra categoría ('innovador') es OK", votar($v, $c2, "innovador") === VOTO_OK);
-    $nVotos = (int) $pdo->query("SELECT COUNT(*) FROM votos WHERE usuario_id = $v")->fetchColumn();
+    prueba("Primer voto en 'mejor-stand' es OK", votar($v, $e1, "mejor-stand") === VOTO_OK);
+    prueba("Segundo voto en la misma categoría es duplicado", votar($v, $e2, "mejor-stand") === VOTO_DUPLICADO);
+    prueba("Misma empresa, misma categoría también es duplicado", votar($v, $e1, "mejor-stand") === VOTO_DUPLICADO);
+    prueba("Voto en otra categoría ('innovador') es OK", votar($v, $e2, "innovador") === VOTO_OK);
+    $nVotos = (int) $pdo->query("SELECT COUNT(*) FROM votos_empresas WHERE usuario_id = $v")->fetchColumn();
     prueba("Quedan exactamente 2 votos guardados", $nVotos === 2, "hay $nVotos");
-    prueba("Categoría inexistente se rechaza", votar($v, $c1, "no-existe") === VOTO_CATEGORIA_INVALIDA);
-    prueba("Centro inexistente se rechaza", votar($v, 99999, "publico") === VOTO_CENTRO_INVALIDO);
+    prueba("votos_de_usuario devuelve la empresa votada por categoría", votos_de_usuario($v) == ["mejor-stand" => $e1, "innovador" => $e2]);
+    prueba("Categoría inexistente se rechaza", votar($v, $e1, "no-existe") === VOTO_CATEGORIA_INVALIDA);
+    prueba("Empresa inexistente se rechaza", votar($v, "no-existe-sa", "publico") === VOTO_EMPRESA_INVALIDA);
+    $res = votos_resultados("mejor-stand");
+    prueba("El recuento lista las 20 empresas y pone primero la votada", count($res) === 20 && $res[0]["clave"] === $e1 && $res[0]["votos"] === 1);
 
     /* 2. Votación cerrada */
     $v2 = $cuenta("votante2@prueba.test", "visitante", true);
     ajuste_guardar("votacion_abierta", "0");
-    prueba("Con la votación cerrada ('0') no se puede votar", votar($v2, $c1, "publico") === VOTO_CERRADA);
+    prueba("Con la votación cerrada ('0') no se puede votar", votar($v2, $e1, "publico") === VOTO_CERRADA);
     ajuste_guardar("votacion_abierta", "cerrada");
-    prueba("Con la votación 'cerrada' no se puede votar", votar($v2, $c1, "publico") === VOTO_CERRADA);
+    prueba("Con la votación 'cerrada' no se puede votar", votar($v2, $e1, "publico") === VOTO_CERRADA);
     ajuste_guardar("votacion_abierta", "1");
     ajuste_guardar("votacion_fin", "2000-01-01 00:00:00");
-    prueba("Pasada la fecha de fin no se puede votar", votar($v2, $c1, "publico") === VOTO_CERRADA);
+    prueba("Pasada la fecha de fin no se puede votar", votar($v2, $e1, "publico") === VOTO_CERRADA);
     ajuste_guardar("votacion_fin", "");
     ajuste_guardar("votacion_inicio", "2999-01-01 00:00:00");
-    prueba("Antes de la fecha de inicio no se puede votar", votar($v2, $c1, "publico") === VOTO_CERRADA);
+    prueba("Antes de la fecha de inicio no se puede votar", votar($v2, $e1, "publico") === VOTO_CERRADA);
     ajuste_guardar("votacion_inicio", "");
-    prueba("Reabierta, el voto vuelve a funcionar", votar($v2, $c1, "publico") === VOTO_OK);
+    prueba("Reabierta, el voto vuelve a funcionar", votar($v2, $e1, "publico") === VOTO_OK);
 
     /* 3. Cuenta sin verificar y roles que no votan */
     $nv = $cuenta("sinverificar@prueba.test", "visitante", false);
-    $res = votar($nv, $c1, "publico");
+    $res = votar($nv, $e1, "publico");
     prueba("Cuenta no verificada no puede votar", $res === VOTO_NO_VERIFICADO, "devuelve '$res'");
     $emp = $cuenta("empresa-vota@prueba.test", "empresa", true);
-    prueba("Una empresa no puede votar", votar($emp, $c1, "publico") === VOTO_NO_PERMITIDO);
-    prueba("Usuario inexistente no puede votar", votar(99999, $c1, "publico") === VOTO_NO_PERMITIDO);
+    prueba("Una empresa no puede votar", votar($emp, $e1, "publico") === VOTO_NO_PERMITIDO);
+    prueba("Usuario inexistente no puede votar", votar(99999, $e1, "publico") === VOTO_NO_PERMITIDO);
 
     /* 4. Edición de centros por empresas */
     $eA = $cuenta("empresa-a@prueba.test", "empresa", true);
@@ -153,6 +160,42 @@ try {
     }
     $r = login("votante@prueba.test", $clave, "10.0.9.9");
     prueba("Tras " . INTENTOS_MAX_IP . " fallos desde una IP, esa IP queda bloqueada", $r["ok"] === false && $r["error"] === MSG_BLOQUEADO);
+
+    /* 6. Sesión: «Tu sesión se ha cerrado por inactividad» solo si había una cuenta abierta (fallo del 03/12) */
+    $peticion = function (): void { // simula otra petición del mismo navegador (misma cookie)
+        session_write_close();
+        usuario_actual(true);
+        iniciar_sesion();
+    };
+    $hayAviso = fn(): bool => in_array(MSG_INACTIVIDAD, array_column($_SESSION["_flash"] ?? [], 1), true);
+
+    logout();
+    iniciar_sesion();
+    unset($_SESSION["_flash"]);
+    $tokenAnonimo = csrf_token();
+    $_SESSION["_ultimo"] = time() - SESION_INACTIVIDAD - 600; // visitante sin cuenta que vuelve 70 min después
+    $peticion();
+    prueba("Sin cuenta, volver tras más de 1 h NO da el aviso de inactividad", !$hayAviso());
+    prueba("Sin cuenta, el token del formulario de acceso sigue valiendo", csrf_validar($tokenAnonimo));
+
+    $_SESSION["_flash"][] = ["info", MSG_INACTIVIDAD]; // aviso que el código anterior dejaba en cola
+    $r = login("votante@prueba.test", $clave, "10.0.7.1");
+    prueba("Login correcto con la sesión anónima antigua", $r["ok"] === true);
+    prueba("Tras entrar no queda en cola el aviso de inactividad", !$hayAviso());
+
+    $_SESSION["_ultimo"] = time() - 300; // última actividad hace 5 min
+    $tokenCuenta = csrf_token();
+    $peticion();
+    $u = usuario_actual();
+    prueba("Con actividad hace 5 min la sesión sigue abierta", $u !== null && $u["email"] === "votante@prueba.test");
+    prueba("...sin aviso de inactividad", !$hayAviso());
+    prueba("...y el token CSRF del formulario de voto sigue valiendo", csrf_validar($tokenCuenta));
+    prueba("Un usuario con sesión iniciada puede votar", $u !== null && votar((int) $u["id"], $e1, "publico") === VOTO_OK);
+
+    $_SESSION["_ultimo"] = time() - SESION_INACTIVIDAD - 60; // de verdad más de 1 h sin hacer nada
+    $peticion();
+    prueba("Con la cuenta abierta y más de 1 h sin actividad, la sesión se cierra", usuario_actual() === null);
+    prueba("...y entonces sí se avisa", $hayAviso());
 } catch (Throwable $e) {
     $fallos++;
     echo "FALLO  excepción inesperada: " . $e->getMessage() . " en " . basename($e->getFile()) . ":" . $e->getLine() . "\n";

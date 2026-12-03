@@ -4,7 +4,7 @@
         <?php if ($paginaActual == "index.php") { ?>
         <section class="creadores">
             <div class="container">
-                <h2>Creadores</h2>
+                <h2 class="titular-reel">Los <em>creadores</em></h2>
                 <?php foreach ($creadores as $grupo => $personas) { ?>
                 <?php
                     // solo salen los confirmados; si un grupo no tiene ninguno, se oculta entero
@@ -19,7 +19,7 @@
                     }
                 ?>
                 <h3><?php echo $grupo; ?></h3>
-                <div class="rejilla-centros">
+                <div class="rejilla-centros" data-reel-cascada>
                     <?php foreach ($confirmados as $persona) { ?>
                     <article class="tarjeta-centro">
                         <?php if ($persona["avatar"] != "") { ?>
@@ -59,9 +59,17 @@
         </div>
       </footer>
 
+      <?php if (!empty($modoRobot) && function_exists("robot_mascota")) { ?>
+      <!-- robot mascota con el menú de páginas (robot-guia.php, js/robot-mascota.js, css/inmersion.css) -->
+      <?= robot_mascota($menu, $paginaMenu, $modoRobot, $raizWeb) ?>
+      <script type="module" src="<?= $raizWeb ?>js/robot-mascota.js"></script>
+      <?php } ?>
+
       <script src="<?= $raizWeb ?>bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js"></script>
       <script src="<?= $raizWeb ?>asistente.js" defer></script>
       <!-- capa 3D: GSAP clásico (window.gsap) y luego los módulos de js/ -->
       <script src="<?= $raizWeb ?>vendor/gsap/gsap.min.js" defer></script>
       <script src="<?= $raizWeb ?>vendor/gsap/ScrollTrigger.min.js" defer></script>
+      <!-- reels.js va antes que main.js: deja listo el estado inicial de las cascadas sin un fotograma de salto -->
+      <script type="module" src="<?= $raizWeb ?>js/reels.js"></script>
       <script type="module" src="<?= $raizWeb ?>js/main.js"></script>

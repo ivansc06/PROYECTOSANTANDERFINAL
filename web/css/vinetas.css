@@ -1,0 +1,153 @@
+/* vinetas.css · Concursos como tira de cómic horizontal (concursos.php + js/vinetas.js)
+   Dos modos:
+   - Apilado (sin JS o con «reducir movimiento»): rejilla de 4 viñetas, sin estela.
+   - Tira (.vinetas-js): una viñeta desplegada en el centro y las vecinas plegadas a los lados;
+     se pasa con flechas, puntos, teclado, arrastre, scroll horizontal o swipe (scroll-snap nativo).
+   Reglas de docs/ESTRATEGIAS_VISUALES.md: un acento (amarillo), titular grande, subtítulo palabra a palabra,
+   entradas 450 ms, hover 220 ms. Solo se animan transform y opacity. Colores: variables de hola.css. */
+
+.vinetas {
+    --vineta-ancho: min(72vw, clamp(15rem, calc((100svh - 16rem) * 9 / 16), 21rem));
+    --vineta-sombra: var(--tinta);
+    position: relative;
+    margin-top: 1.5rem;
+}
+
+/* ---------- 1. Marco de cómic (los dos modos) ---------- */
+.vinetas .vineta-marco {
+    padding: 0 6px 4px;
+    border: 4px solid var(--tinta);
+    border-radius: 10px;
+    background: var(--tinta);
+    /* filete blanco y sombra dura de cómic */
+    box-shadow: 0 0 0 3px var(--blanco), 9px 9px 0 3px var(--vineta-sombra);
+}
+.vinetas .rl-barra { justify-content: space-between; gap: .5rem; padding: 0 .2rem; height: 46px; }
+/* cartela con el número, como la caja de narrador de un cómic */
+.vineta-num {
+    display: inline-block; padding: .1rem .55rem; transform: skewX(-8deg);
+    background: var(--amarillo); color: var(--tinta);
+    font: 800 1.15rem/1.2 "Outfit", "Segoe UI", sans-serif; letter-spacing: .02em;
+    box-shadow: 3px 3px 0 var(--blanco);
+}
+.vinetas .video-marco { border-radius: 4px; }
+/* etiqueta fija: el vídeo está hecho con IA (tinta sobre blanco, contraste > 12:1) */
+.vineta-ia {
+    display: table; margin: 0 auto .7rem; padding: .2rem .6rem; border-radius: 4px;
+    background: var(--blanco); color: var(--tinta);
+    font: 800 .74rem/1.3 "Inter", "Segoe UI", sans-serif; letter-spacing: .03em; text-transform: uppercase;
+}
+.vinetas .reel-subtitulos { padding: .8rem .4rem .6rem; }
+.vinetas .video-texto { padding: 1.4rem .25rem 0; }
+
+/* ---------- 2. Modo apilado (punto de partida) ---------- */
+.vinetas-pista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: 2.25rem 1.75rem;
+}
+.vinetas-estela { display: none; }
+
+/* ---------- 3. Modo tira (con JS y con movimiento) ---------- */
+.vinetas-js .vinetas-pista {
+    position: relative; /* referencia de offsetLeft para js/vinetas.js */
+    display: flex;
+    gap: clamp(1.25rem, 3vw, 2.75rem);
+    padding: 1.6rem calc(50% - var(--vineta-ancho) / 2) 2.2rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    cursor: grab;
+    border-block: 4px solid var(--tinta);
+    /* trama de puntos de cómic, muy suave, sobre el fondo de la página */
+    background-color: color-mix(in srgb, var(--blanco-roto) 86%, transparent);
+    background-image: radial-gradient(color-mix(in srgb, var(--tinta) 13%, transparent) 1.3px, transparent 1.7px);
+    background-size: 14px 14px;
+}
+.vinetas-js .vinetas-pista::-webkit-scrollbar { display: none; }
+.vinetas-js .vinetas-pista:focus-visible { outline: 3px solid var(--azul); outline-offset: 4px; }
+.vinetas-js .vinetas-pista.arrastrando { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.vinetas-js .vinetas-pista img { -webkit-user-drag: none; }
+.vinetas-js .vineta { flex: 0 0 var(--vineta-ancho); scroll-snap-align: center; scroll-snap-stop: always; }
+
+/* desplegada (la del centro) y plegadas (las vecinas) */
+.vinetas-js .vineta .vineta-marco {
+    transform-origin: 50% 60%;
+    transition: transform 450ms var(--reel-curva), box-shadow 450ms ease;
+}
+.vinetas-js .vineta:not(.vineta-activa) .vineta-marco { transform: scale(.86) rotate(var(--giro, 0deg)); }
+.vinetas-js .vineta.vineta-activa { --vineta-sombra: var(--amarillo); }
+.vinetas-js .vineta.vineta-activa:hover .vineta-marco { transform: translateY(-6px); }
+/* una idea por pantalla: el texto de la viñeta solo se despliega en la del centro */
+.vinetas-js .vineta .video-texto { transition: opacity 450ms var(--reel-curva), transform 450ms var(--reel-curva); }
+.vinetas-js .vineta:not(.vineta-activa) .video-texto { opacity: 0; transform: translateY(-10px); }
+/* al llegar al centro, el subtítulo entra palabra a palabra (se repite en cada llegada) */
+.vinetas-js .vineta.vineta-activa .reel-subtitulos span {
+    animation: reel-entra 450ms var(--reel-curva) both;
+    animation-delay: calc(200ms + var(--w, 0) * 160ms);
+}
+
+/* mando: flechas y contador grande */
+.vinetas-mando { display: flex; align-items: center; justify-content: center; gap: 1.25rem; margin: 0 0 1rem; }
+.vinetas-mando[hidden], .vinetas-puntos[hidden] { display: none; }
+.vinetas-flecha {
+    display: grid; place-items: center; width: 52px; height: 52px; padding: 0;
+    border: 3px solid var(--tinta); border-radius: 50%;
+    background: var(--blanco); color: var(--tinta);
+    box-shadow: 4px 4px 0 var(--tinta);
+    transition: transform var(--reel-hover) var(--reel-rebote), background-color 150ms, color 150ms;
+}
+.vinetas-flecha svg { width: 24px; height: 24px; }
+.vinetas-flecha:hover:not(:disabled) { transform: translate(-2px, -2px); background: var(--tinta); color: var(--amarillo); }
+.vinetas-flecha:focus-visible { outline: 3px solid var(--azul); outline-offset: 4px; }
+.vinetas-flecha:disabled { opacity: .45; cursor: default; box-shadow: none; }
+.vinetas-contador {
+    margin: 0; min-width: 6.5rem; text-align: center; color: var(--tinta);
+    font: 800 1.15rem/1 "Outfit", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums;
+}
+.vinetas-contador b { font-size: 2.5rem; letter-spacing: -.04em; }
+
+/* puntos (área táctil de 32 px aunque el punto se vea pequeño) */
+.vinetas-puntos { display: flex; justify-content: center; gap: .35rem; margin-top: 1rem; }
+.vinetas-punto { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; background: none; }
+.vinetas-punto::before {
+    content: ""; width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid var(--tinta); background: var(--blanco);
+    transition: transform var(--reel-hover) var(--reel-rebote), background-color 150ms;
+}
+.vinetas-punto[aria-current="true"]::before { background: var(--amarillo); transform: scale(1.35); }
+.vinetas-punto:hover::before { transform: scale(1.35); }
+.vinetas-punto:focus-visible { outline: 3px solid var(--azul); outline-offset: 0; border-radius: 50%; }
+.vinetas-punto[hidden] { display: none; }
+
+/* ---------- 4. Estrella con estela: sigue a la viñeta que se va ---------- */
+.vinetas-js .vinetas-estela { display: block; position: absolute; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; }
+.ve-estrella, .ve-halo, .ve-rastro { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; }
+.ve-estrella { width: 30px; height: 30px; margin: -15px 0 0 -15px; overflow: visible; }
+.ve-estrella polygon { fill: var(--amarillo); stroke: var(--tinta); }
+.ve-estrella circle { fill: var(--blanco); }
+.ve-halo {
+    width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--amarillo) 75%, transparent) 0, color-mix(in srgb, var(--amarillo) 22%, transparent) 38%, transparent 68%);
+}
+/* el rastro mide 160 px; js/vinetas.js lo gira hacia atrás y lo estira según la velocidad */
+.ve-rastro {
+    width: 160px; height: 6px; margin-top: -3px; border-radius: 3px; transform-origin: 100% 50%;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--amarillo) 80%, transparent) 65%, var(--blanco));
+}
+
+/* ---------- 5. Móvil ---------- */
+@media (max-width: 767px) {
+    .vinetas-js .vinetas-pista { padding-top: 1.2rem; }
+    .vinetas-mando { gap: .9rem; }
+    .vinetas-contador b { font-size: 2.1rem; }
+}
+
+/* ---------- 6. Reducir movimiento: js/vinetas.js no monta la tira; por si acaso, nada se mueve ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .vinetas .vineta-marco, .vinetas .video-texto, .vinetas .reel-subtitulos span, .vinetas-flecha, .vinetas-punto::before {
+        animation: none !important; transition: none !important;
+    }
+    .vinetas-estela { display: none !important; }
+}

@@ -1,0 +1,144 @@
+/* cajon-metal.css · Centros dentro de una cajonera de metal cepillado (centros.php y centro.php)
+   Los grises no son colores nuevos: salen de mezclar la tinta (--tinta) con blanco, así son
+   «gris frío» de la misma paleta. Texto siempre en tinta o casi tinta sobre metal claro (AA > 7:1).
+   No toca hola.css ni css/inmersion.css; los anfitriones conservan el dorado de centros-destacados.css. */
+
+.cajon-metal, .cm-ficha {
+    --metal-claro: color-mix(in srgb, var(--tinta) 7%, var(--blanco));
+    --metal-medio: color-mix(in srgb, var(--tinta) 18%, var(--blanco));
+    --metal-oscuro: color-mix(in srgb, var(--tinta) 34%, var(--blanco));
+    --metal-hondo: color-mix(in srgb, var(--tinta) 52%, var(--blanco));
+    --metal-brillo: color-mix(in srgb, var(--blanco) 80%, transparent);
+    --metal-filo: color-mix(in srgb, var(--tinta) 38%, transparent);
+    --metal-texto: color-mix(in srgb, var(--tinta) 90%, var(--blanco));
+    /* vetas del cepillado: líneas finas verticales claras y oscuras */
+    --metal-vetas: repeating-linear-gradient(90deg,
+        color-mix(in srgb, var(--blanco) 30%, transparent) 0 1px,
+        transparent 1px 3px,
+        color-mix(in srgb, var(--tinta) 5%, transparent) 3px 4px,
+        transparent 4px 7px);
+    /* bisel: luz arriba e izquierda, filo oscuro abajo y derecha */
+    --metal-bisel: inset 1px 1px 0 var(--metal-brillo), inset -1px -2px 0 var(--metal-filo);
+}
+
+/* ---------- 1. El mueble y el frente del cajón ---------- */
+.cajon-metal {
+    margin-top: 1.5rem; padding: .85rem;
+    border: 1px solid var(--metal-hondo); border-radius: 14px;
+    background: var(--metal-vetas), linear-gradient(180deg, var(--metal-medio), var(--metal-oscuro));
+    box-shadow: var(--metal-bisel), 0 26px 44px -26px color-mix(in srgb, var(--tinta) 75%, transparent);
+}
+.cajon-frente {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; flex-wrap: wrap;
+    padding: .85rem 1.2rem; border-radius: 10px;
+    background: var(--metal-vetas), linear-gradient(180deg, var(--metal-claro), var(--metal-medio));
+    box-shadow: var(--metal-bisel), 0 3px 0 var(--metal-filo);
+}
+/* placa del portaetiquetas con remaches: aquí va el recuento que actualiza js/filtro-centros.js */
+.cajon-metal .cm-placa {
+    position: relative; margin: 0; gap: .35rem .9rem;
+    padding: .45rem 1.6rem; border-radius: 4px;
+    border: 2px solid var(--metal-hondo);
+    background: var(--blanco-roto); color: var(--tinta);
+    box-shadow: inset 0 2px 3px var(--metal-filo), 0 1px 0 var(--metal-brillo);
+}
+.cm-placa::before, .cm-placa::after {
+    content: ""; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--metal-claro), var(--metal-hondo));
+}
+.cm-placa::before { left: .45rem; }
+.cm-placa::after { right: .45rem; }
+.cm-placa-rotulo { font: 700 .78rem/1 "Inter", "Segoe UI", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--metal-texto); }
+.cm-placa strong { font: 800 1.3rem/1.1 "Outfit", "Segoe UI", sans-serif; letter-spacing: -.01em; }
+.cm-placa a { color: var(--azul); font-weight: 700; }
+
+/* tirador: barra de metal con brillo arriba y sombra debajo */
+.cm-tirador {
+    flex: none; display: block; width: 3.4rem; height: .7rem; border-radius: 999px;
+    background: linear-gradient(180deg, var(--metal-claro) 0, var(--metal-medio) 45%, var(--metal-hondo));
+    box-shadow: 0 0 0 1px var(--metal-hondo), 0 3px 4px -1px var(--metal-filo), inset 0 1px 0 var(--metal-brillo);
+}
+.cm-tirador-grande { width: clamp(6rem, 18vw, 10rem); height: 1.15rem; }
+
+/* el hueco del cajón: más oscuro y con sombra interior */
+.cajon-interior {
+    margin-top: .8rem; padding: clamp(.9rem, 2.4vw, 1.6rem); border-radius: 8px;
+    background: var(--metal-vetas), linear-gradient(180deg, var(--metal-oscuro), var(--metal-medio) 26%, var(--metal-medio));
+    box-shadow: inset 0 16px 24px -12px color-mix(in srgb, var(--tinta) 55%, transparent), inset 0 0 0 2px var(--metal-filo);
+}
+.cajon-interior > p, .cajon-interior .directorio-vacio { color: var(--tinta); font-weight: 600; }
+/* rótulos «Centros anfitriones» / «Resto de centros», como letras grabadas */
+.cajon-metal .cf-grupo { color: var(--tinta); text-shadow: 0 1px 0 var(--metal-brillo); }
+
+/* ---------- 2. Cada centro, una ficha-cajón con su etiqueta y su tirador ---------- */
+.cajon-metal .stand-tarjeta {
+    border: 1px solid var(--metal-hondo); border-bottom: 5px solid var(--stand, var(--azul)); border-radius: 8px;
+    background: var(--metal-vetas), var(--metal-claro);
+    box-shadow: var(--metal-bisel), 0 10px 16px -10px color-mix(in srgb, var(--tinta) 60%, transparent);
+}
+.cajon-metal .cf-tarjeta:hover, .cajon-metal .cf-tarjeta:focus-within {
+    box-shadow: var(--metal-bisel), 0 18px 28px -14px color-mix(in srgb, var(--tinta) 70%, transparent);
+}
+.cm-frente {
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+    padding: .5rem .75rem; border-bottom: 1px solid var(--metal-filo);
+    background: var(--metal-vetas), linear-gradient(180deg, var(--metal-claro), var(--metal-medio));
+    box-shadow: inset 0 1px 0 var(--metal-brillo);
+}
+/* etiqueta del portaetiquetas: cartulina clara dentro de un marco de metal */
+.cm-etiqueta {
+    min-width: 4.2rem; padding: .12rem .6rem; text-align: center;
+    border: 2px solid var(--metal-hondo); border-radius: 3px;
+    background: var(--blanco-roto); color: var(--tinta);
+    font: 800 .86rem/1.3 "Outfit", "Segoe UI", sans-serif; letter-spacing: .08em; text-transform: uppercase;
+    box-shadow: inset 0 1px 2px var(--metal-filo);
+}
+/* texto del cuerpo sobre metal claro: tinta y casi tinta */
+.cajon-metal .stand-cuerpo h3 { color: var(--tinta); }
+.cajon-metal .stand-cuerpo p, .cajon-metal .cf-cuerpo .cf-desc { color: var(--metal-texto); }
+.cajon-metal .cf-ciudad { color: var(--azul); }
+.cajon-metal .stand-enlace, .cajon-metal .cf-web { color: var(--azul); }
+.cajon-metal .stand-enlace:focus-visible, .cajon-metal .cf-web:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; border-radius: 2px; }
+
+/* anfitriones: el mismo cajón, chapado en dorado (el dorado viene de centros-destacados.css) */
+.cajon-metal .cf-anfitrion {
+    flex-wrap: wrap;
+    border: 3px solid var(--cf-oro); border-bottom-width: 6px;
+    background: var(--metal-vetas), linear-gradient(160deg,
+        color-mix(in srgb, var(--amarillo) 14%, var(--metal-claro)),
+        color-mix(in srgb, var(--amarillo) 30%, var(--metal-claro)) 120%);
+    box-shadow: var(--metal-bisel), 0 0 0 4px color-mix(in srgb, var(--cf-oro) 30%, transparent), 0 18px 34px -20px color-mix(in srgb, var(--tinta) 70%, transparent);
+}
+.cajon-metal .cm-frente { flex: none; }
+@media (min-width: 720px) { .cajon-metal .cf-anfitrion > .cm-frente { flex: 0 0 100%; } }
+.cajon-metal .cf-anfitrion .cm-frente {
+    background: var(--metal-vetas), linear-gradient(180deg, color-mix(in srgb, var(--amarillo) 22%, var(--metal-claro)), color-mix(in srgb, var(--cf-oro) 45%, var(--metal-medio)));
+}
+.cajon-metal .cf-anfitrion .cm-etiqueta { background: var(--amarillo); border-color: var(--cf-oro); }
+.cajon-metal .cf-anfitrion .cm-tirador { background: linear-gradient(180deg, var(--amarillo), var(--cf-oro) 55%, color-mix(in srgb, var(--cf-oro) 60%, var(--tinta))); box-shadow: 0 0 0 1px color-mix(in srgb, var(--cf-oro) 60%, var(--tinta)), 0 3px 4px -1px var(--metal-filo), inset 0 1px 0 var(--metal-brillo); }
+
+/* ---------- 3. Ficha del centro (centro.php): el frente de su cajón ---------- */
+.cm-ficha {
+    border: 1px solid var(--metal-hondo); border-radius: 14px; overflow: hidden;
+    padding-top: 0;
+    background: var(--metal-vetas), var(--metal-claro);
+    box-shadow: var(--metal-bisel), 0 22px 40px -26px color-mix(in srgb, var(--tinta) 75%, transparent);
+}
+.cm-ficha > .cm-frente { grid-column: 1 / -1; margin: 0 -1.5rem; padding: .65rem 1.5rem; }
+.cm-ficha .cm-etiqueta { font-size: 1rem; min-width: 5rem; }
+.cm-ficha .cm-tirador { width: clamp(5rem, 14vw, 8rem); height: 1rem; }
+.cm-ficha .ficha-texto, .cm-ficha .ficha-texto p { color: var(--metal-texto); }
+.cm-ficha .titulo-seccion { color: var(--tinta); }
+.cm-ficha .stand-maqueta { border-radius: 8px; box-shadow: inset 0 0 0 1px var(--metal-filo); }
+.cm-ficha-anfitrion { border: 3px solid var(--cf-oro); }
+.cm-ficha-anfitrion > .cm-frente { background: var(--metal-vetas), linear-gradient(180deg, color-mix(in srgb, var(--amarillo) 22%, var(--metal-claro)), color-mix(in srgb, var(--cf-oro) 45%, var(--metal-medio))); }
+.cm-ficha-anfitrion .cm-etiqueta { background: var(--amarillo); border-color: var(--cf-oro); }
+
+/* ---------- 4. Móvil ---------- */
+@media (max-width: 767px) {
+    .cajon-metal { padding: .55rem; }
+    .cajon-frente { padding: .7rem .8rem; }
+    .cajon-metal .cm-placa { padding-inline: 1.4rem; }
+    .cm-tirador-grande { margin-inline: auto; }
+    .cm-ficha > .cm-frente { margin: 0 -1.5rem; }
+}

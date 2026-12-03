@@ -15,6 +15,7 @@ if (campo && lista && resumen) {
     const animar = gsap && Flip && !menosMovimiento();
     if (animar) gsap.registerPlugin(Flip);
 
+    const titulos = [...lista.querySelectorAll("[data-grupo-titulo]")]; // rótulos «Centros anfitriones» / «Resto de centros»
     const aviso = document.createElement("p");
     aviso.className = "directorio-vacio";
     aviso.textContent = "Prueba con otro nombre o con las siglas del centro.";
@@ -30,6 +31,7 @@ if (campo && lista && resumen) {
             t.hidden = !ok;
             if (ok) visibles++;
         });
+        titulos.forEach((r) => { r.hidden = !tarjetas.some((t) => !t.hidden && t.dataset.grupo === r.dataset.grupoTitulo); });
         resumen.textContent = `${visibles} ${visibles === 1 ? "stand" : "stands"}`;
         aviso.hidden = visibles !== 0;
         if (estado) {

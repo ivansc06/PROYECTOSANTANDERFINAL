@@ -13,7 +13,6 @@ export const esMovil = () => consulta("(max-width: 767px)").matches;
 
 // ¿Se puede usar WebGL2? Se crea un canvas de prueba y se libera enseguida.
 export function hayWebGL() {
-    if (new URLSearchParams(location.search).has("sin-webgl")) return false; // para probar la alternativa
     try {
         const c = document.createElement("canvas");
         const gl = c.getContext("webgl2");

@@ -2,13 +2,17 @@
 $red = json_decode(file_get_contents(__DIR__ . '/lib/red-centros.json'), true, 512, JSON_THROW_ON_ERROR);
 ?>
 <section class="red-educativa container" aria-labelledby="titulo-red">
-  <h1 id="titulo-red" tabindex="-1">Centros La Salle en España</h1>
-  <p>Directorio de 20 centros. La selección reúne Santander, Santo Ángel y otros centros de la red de FP, dando prioridad a localidades distintas. La participación en la feria se muestra por separado en el pabellón.</p>
-  <p><a href="#stands-feria">Ir al pabellón de stands</a></p>
+  <div class="reel-cabecera">
+    <div>
+      <?= titulo_pagina('Centros La Salle en <em>España</em>', '', ['nivel' => 'h1', 'clase' => 'titular-reel', 'id' => 'titulo-red', 'atributos' => 'tabindex="-1"']) ?>
+      <p class="reel-sub"><strong><span aria-hidden="true" data-reel-contar="<?= count($red) ?>"><?= count($red) ?></span><span class="visually-hidden"><?= count($red) ?></span> centros</strong> de la red de FP. Los que participan, <a href="#stands-feria">en el pabellón</a>.</p>
+    </div>
+    <?= function_exists('robot_guia') ? robot_guia('Elige un centro y entra') : '' ?>
+  </div>
   <label for="buscar-red">Buscar por centro, localidad o estudios</label>
   <input id="buscar-red" class="form-control" type="search" placeholder="Por ejemplo, Zaragoza o Informática">
   <p id="total-red" role="status"><?= count($red) ?> centros</p>
-  <div class="red-fichas">
+  <div class="red-fichas" data-reel-cascada>
     <?php foreach ($red as $centro): ?>
       <article class="red-ficha">
         <div class="red-foto">

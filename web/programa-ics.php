@@ -26,7 +26,9 @@ foreach ($bloques as $b) {
     if ($b['hora_fin']) $lineas[] = 'DTEND:' . agenda_fecha($b, 'hora_fin')->setTimezone($utc)->format('Ymd\THis\Z');
     $lineas[] = 'SUMMARY:' . textoIcs(agenda_titulo($b));
     $lineas[] = 'STATUS:' . ($b['estado_confirmacion'] === 'confirmado' ? 'CONFIRMED' : 'TENTATIVE');
+    if (!empty($b['descripcion'])) $lineas[] = 'DESCRIPTION:' . textoIcs($b['descripcion']);
     if (url_http_valida((string) $b['enlace_meet'])) $lineas[] = 'LOCATION:' . textoIcs($b['enlace_meet']);
+    elseif (!empty($b['sala_nombre'])) $lineas[] = 'LOCATION:' . textoIcs($b['sala_nombre'] . ' · ' . TITULO);
     $lineas[] = 'END:VEVENT';
 }
 $lineas[] = 'END:VCALENDAR';

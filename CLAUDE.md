@@ -20,3 +20,4 @@ Si el plan v2 y los documentos anteriores (`docs/entregas/`, `docs/guia-feria.ht
 - Claude Code construye con los subagentes de Aria (`rapido`, `normal`, `experto`; el caro, solo para lo difícil). Diego dirige, decide el diseño y aprueba cada cambio.
 - Antes de cada bloque de trabajo, explica en pocas líneas qué vas a hacer y por qué. Al terminar, apunta la sesión en `docs/registro-ia.md`.
 - Lo visual se comprueba con capturas (escritorio y móvil) antes y después de cambiarlo.
+- Estado actual del rediseño, qué se ha hecho y qué falta: `docs/ESTADO_DISENADOR_03-12.md` (léelo primero al retomar).

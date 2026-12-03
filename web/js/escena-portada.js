@@ -438,14 +438,4 @@ export async function iniciarEscena(contenedor) {
         }
     });
 
-    // para las pruebas (fps y captura de la imagen fija)
-    window.__escena = {
-        get fps() { return medidor.fps; },
-        get enMarcha() { return enMarcha; },
-        captura(tipo = "image/png") {
-            renderer.render(escena, camara);
-            return renderer.domElement.toDataURL(tipo);
-        },
-        liberar,
-    };
 }

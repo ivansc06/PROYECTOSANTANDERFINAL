@@ -52,3 +52,15 @@ Reglas:
 - `index.php?sin-webgl` enseña la portada como si el navegador no tuviera WebGL (imagen fija).
 - En la consola: `__escena.fps` da los fotogramas por segundo de la portada.
 - Con el pabellón abierto: `__pabellon.stands` (cuántos hay), `__pabellon.llamadas()` (llamadas de dibujo) y `__pabellon.puntoDe(i)` (dónde está en pantalla el stand `i`).
+
+## Capa «reels» (`reels.js` + `css/reels.css`)
+
+Se carga antes que `main.js`. Reglas de `docs/ESTRATEGIAS_VISUALES.md`. Sin JS o con «reducir movimiento» no hace nada.
+
+| Atributo / clase | Efecto |
+|---|---|
+| `data-reel-cascada` | En un contenedor: sus hijos entran en cascada de 60 ms (600 ms cada uno) al llegar con el scroll. Usa la propiedad `translate`, así no pisa el `transform` de la plaza, del tilt ni de Flip. |
+| `data-reel-contar="N"` | Cuenta de 0 a N en 1200 ms al entrar en pantalla. Pon el número también en un `visually-hidden` y `aria-hidden` en el que cuenta. |
+| `data-reel-loop` | Las animaciones CSS del elemento se pausan fuera de pantalla. |
+| `.titular-reel` + `<em>` | Titular grande (≥ 44 px en móvil) con la palabra clave en azul y barra amarilla. |
+| `robot_guia("frase")` | (`robot-guia.php`) Robot guía común; frase de 8 palabras o menos. |

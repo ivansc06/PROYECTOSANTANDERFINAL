@@ -140,6 +140,19 @@ CREATE TABLE IF NOT EXISTS votos (
     CONSTRAINT fk_votos_categoria FOREIGN KEY (categoria) REFERENCES categorias_voto (clave)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Versión 6: se vota a las empresas de web/empresas.txt (clave = nombre normalizado, ver empresa_clave() en lib/consultas.php).
+CREATE TABLE IF NOT EXISTS votos_empresas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    empresa VARCHAR(80) NOT NULL,
+    categoria VARCHAR(40) NOT NULL,
+    creado DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_voto_empresa_usuario_categoria (usuario_id, categoria),
+    KEY idx_votos_empresas_categoria (categoria, empresa),
+    CONSTRAINT fk_votos_empresas_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE,
+    CONSTRAINT fk_votos_empresas_categoria FOREIGN KEY (categoria) REFERENCES categorias_voto (clave)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS programa (
     id INT AUTO_INCREMENT PRIMARY KEY,
     dia DATE NOT NULL,
@@ -171,46 +184,103 @@ CREATE TABLE IF NOT EXISTS intentos_login (
 
 START TRANSACTION;
 INSERT IGNORE INTO categorias_voto (clave, nombre, descripcion) VALUES
-    ('mejor-stand', 'Mejor stand', 'El stand virtual mejor presentado.'),
+    ('mejor-stand', 'Mejor stand', 'El puesto del mercadillo mejor presentado.'),
     ('innovador', 'Proyecto más innovador', 'La empresa simulada con la idea más original.'),
-    ('publico', 'Favorito del público', 'El centro que más te ha gustado en general.');
+    ('publico', 'Favorito del público', 'La empresa que más te ha gustado en general.');
+UPDATE categorias_voto SET descripcion = 'El puesto del mercadillo mejor presentado.' WHERE clave = 'mejor-stand';
+UPDATE categorias_voto SET descripcion = 'La empresa que más te ha gustado en general.' WHERE clave = 'publico';
 INSERT IGNORE INTO ajustes (clave, valor) VALUES
     ('votacion_abierta','0'), ('votacion_inicio',''), ('votacion_fin',''), ('registro_autoverifica','0');
 UPDATE ajustes SET valor = '0' WHERE clave = 'registro_autoverifica';
 
--- Una instalación con catálogo conserva sus centros. Solo la primera instalación vacía recibe la demo.
-SET @crear_ejemplos = NOT EXISTS (SELECT 1 FROM centros)
+-- Una instalación con catálogo conserva sus centros. Solo la primera instalación vacía recibe los 20 centros de la red La Salle.
+SET @crear_centros = NOT EXISTS (SELECT 1 FROM centros)
     AND NOT EXISTS (SELECT 1 FROM ajustes WHERE clave = 'esquema_version' AND CAST(valor AS UNSIGNED) >= 2);
-INSERT INTO centros (nombre, descripcion, siglas, stand_color, ejemplo)
-SELECT CONCAT('Centro EJEMPLO ', LPAD(numero, 2, '0')), 'PENDIENTE de confirmación por la organización.',
-       CONCAT('E', LPAD(numero, 2, '0')), ELT(1 + MOD(numero-1,4),'#1f5faf','#08756d','#6c508c','#aa4f35'), 1
-FROM (
-    SELECT 1 AS numero
-    UNION ALL SELECT 2
-    UNION ALL SELECT 3
-    UNION ALL SELECT 4
-    UNION ALL SELECT 5
-    UNION ALL SELECT 6
-    UNION ALL SELECT 7
-    UNION ALL SELECT 8
-    UNION ALL SELECT 9
-    UNION ALL SELECT 10
-    UNION ALL SELECT 11
-    UNION ALL SELECT 12
-    UNION ALL SELECT 13
-    UNION ALL SELECT 14
-    UNION ALL SELECT 15
-    UNION ALL SELECT 16
-    UNION ALL SELECT 17
-    UNION ALL SELECT 18
-    UNION ALL SELECT 19
-    UNION ALL SELECT 20
-) AS plazas
-WHERE @crear_ejemplos;
--- Versión 3: un vídeo de muestra aprobado por cada centro de ejemplo que aún no tenga vídeos (idempotente).
-INSERT INTO videos (centro_id, titulo, aprobado)
-SELECT c.id, 'EJEMPLO: vídeo de presentación del stand', 1 FROM centros c
-WHERE c.ejemplo = 1 AND NOT EXISTS (SELECT 1 FROM videos v WHERE v.centro_id = c.id);
-INSERT INTO ajustes (clave, valor) VALUES ('esquema_version','3')
-ON DUPLICATE KEY UPDATE valor = GREATEST(CAST(valor AS UNSIGNED), 3);
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'La Salle Buen Pastor', 'Jerez de la Frontera (Cádiz)', 'Centro de la red La Salle FP en Jerez de la Frontera. Ciclos como Servicios administrativos (FP Básica).', 'LSBP', '#1f5faf', 'https://centros.lasallefp.com/centros/la-salle-buen-pastor-cadiz/29', 'img/red-centros/29.webp', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'Colegio La Salle Santander', 'Santander (Cantabria)', 'Colegio de la red La Salle en Santander con Educación Infantil, Primaria, Secundaria y Bachillerato. Anfitrión de la feria.', 'LSST', '#08756d', 'https://lasallesantander.es/', 'img/centro-santander.jpg', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'La Salle Barceloneta', 'Barcelona', 'Centro de la red La Salle FP en Barcelona. Ciclos como Actividades comerciales (Grado medio) · Electromecánica de vehículos automóviles (Grado medio) · Gestión Administrativa (Grado medio).', 'LSBA', '#6c508c', 'https://centros.lasallefp.com/centros/la-salle-barceloneta-barcelona/23', 'img/red-centros/barceloneta-fachada.webp', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'Institución La Salle', 'Madrid', 'Centro de la red La Salle FP en Madrid. Ciclos como Administración de Sistemas Informáticos en Red (Grado superior) · Electromecánica de Vehículos Automóviles (Grado medio) · Gestión Administrativa (Grado medio).', 'ILS', '#aa4f35', 'https://centros.lasallefp.com/centros/institucion-la-salle-madrid/16', 'img/red-centros/16.webp', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'La Salle FMB Arcos de la Frontera', 'Arcos de la Frontera (Cádiz)', 'Centro de la red La Salle FP en Arcos de la Frontera. Ciclos como Administración y Finanzas (Grado superior) · Carrocería (Grado medio) · Gestión Administrativa (Grado medio).', 'LSAR', '#1f5faf', 'https://centros.lasallefp.com/centros/la-salle-fmb-arcos-de-la-frontera-cadiz/6', 'img/red-centros/6.webp', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'Colegio San Juan Bautista - La Salle (Los Corrales de Buelna)', 'Los Corrales de Buelna (Cantabria)', 'Centro de la red La Salle FP en Los Corrales de Buelna. Ciclos como Actividades comerciales (Grado medio) · Administración y Finanzas (Grado superior) · Automoción (Grado superior).', 'SJB', '#08756d', 'https://centros.lasallefp.com/centros/colegio-san-juan-bautista-la-salle-los-corrales-de-buelna-cantabria/1', 'img/red-centros/1.webp', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'La Salle Manlleu', 'Manlleu (Barcelona)', 'Centro de la red La Salle FP en Manlleu. Ciclos como Administración de Sistemas Informáticos en Red (Grado superior) · Administración y Finanzas (Grado superior) · Gestión Administrativa (Grado medio).', 'LSML', '#6c508c', 'https://centros.lasallefp.com/centros/la-salle-manlleu-barcelona/24', 'img/red-centros/24.webp', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'La Salle Griñón', 'Griñón (Madrid)', 'Centro de la red La Salle FP en Griñón. Ciclos como Sistemas Microinformáticos y Redes (Grado medio).', 'LSGR', '#aa4f35', 'https://centros.lasallefp.com/centros/la-salle-grinon-madrid/2', 'img/red-centros/2.webp', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'La Salle Viña', 'Cádiz', 'Centro de la red La Salle FP en Cádiz. Ciclos como Servicios administrativos (FP Básica).', 'LSVI', '#1f5faf', 'https://centros.lasallefp.com/centros/la-salle-vina-cadiz/28', 'img/red-centros/28.webp', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'Escuela Profesional La Salle Paterna', 'Paterna (Valencia)', 'Centro de la red La Salle FP en Paterna. Ciclos como Administración y Finanzas (Grado superior) · Electricidad y Electrónica (FP Básica) · Electromecánica de Vehículos Automóviles (Grado medio).', 'LSPA', '#08756d', 'https://centros.lasallefp.com/centros/escuela-profesional-la-salle-paterna/21', 'img/red-centros/21.webp', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'La Salle Santo Ángel', 'Zaragoza', 'Centro de la red La Salle en Zaragoza con Bachillerato y ciclos formativos de FP Básica, Grado Medio y Grado Superior, como Automatización y robótica industrial. Anfitrión de la feria.', 'LSSA', '#6c508c', 'https://lasallesantoangel.es/', 'img/centro-santo-angel.png', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'Irungo La Salle', 'Irun (Gipuzkoa)', 'Centro de la red La Salle FP en Irun. Ciclos como Administración y Finanzas (Grado superior) · Automatización y robótica industrial (Grado superior) · Mantenimiento electromecánico (Grado medio).', 'IRU', '#aa4f35', 'https://centros.lasallefp.com/centros/irungo-la-salle-guipuzcoa/9', 'img/red-centros/9.webp', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'La Salle Mollerussa', 'Mollerussa (Lleida)', 'Centro de la red La Salle FP en Mollerussa. Ciclos como Administración y Finanzas (Grado superior) · Automatización y robótica industrial (Grado superior) · Automoción (Grado superior).', 'LSMO', '#1f5faf', 'https://centros.lasallefp.com/centros/la-salle-mollerussa-lleida/12', 'img/red-centros/12.webp', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'La Salle Valladolid', 'Valladolid', 'Centro de la red La Salle FP en Valladolid. Ciclos como Gestión Administrativa (Grado medio) · Instalaciones eléctricas y automáticas (Grado medio) · Servicios administrativos (FP Básica).', 'LSVA', '#08756d', 'https://centros.lasallefp.com/centros/la-salle-valladolid/20', 'img/red-centros/20.webp', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'La Salle Girona', 'Girona', 'Centro de la red La Salle FP en Girona. Ciclos como Sistemas Microinformáticos y Redes (Grado medio).', 'LSGI', '#6c508c', 'https://centros.lasallefp.com/centros/la-salle-girona/15', 'img/red-centros/15.webp', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'La Salle Berrozpe', 'Andoain (Gipuzkoa)', 'Centro de la red La Salle FP en Andoain. Ciclos como Administración y Finanzas (Grado superior) · Electricidad y Electrónica (FP Básica) · Mantenimiento electromecánico (Grado medio).', 'BER', '#aa4f35', 'https://centros.lasallefp.com/centros/la-salle-berrozpe-guipuzcoa/10', 'img/red-centros/10.webp', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'La Salle Seu d''Urgell', 'La Seu d''Urgell (Lleida)', 'Centro de la red La Salle FP en La Seu d''Urgell. Ciclos como Administración y Finanzas (Grado superior) · Automoción (Grado superior) · Electromecánica de Vehículos Automóviles (Grado medio).', 'LSSU', '#1f5faf', 'https://centros.lasallefp.com/centros/la-salle-seu-d-urgell-lleida/13', 'img/red-centros/13.webp', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'La Salle La Estrella San Asensio', 'San Asensio (La Rioja)', 'Centro de la red La Salle FP en San Asensio. Ciclos como Actividades Agropecuarias (FP Básica) · Técnico en Producción Agropecuaria (Grado medio).', 'LSSE', '#08756d', 'https://centros.lasallefp.com/centros/la-salle-la-estrella-san-asensio-la-rioja/31', 'img/red-centros/31.webp', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'La Salle Palma', 'Palma (Illes Balears)', 'Centro de la red La Salle FP en Palma. Ciclos como Atención a personas en situación de dependencia (Grado medio) · Educación infantil (Grado superior) · Farmacia y Parafarmacia (Grado medio).', 'LSPM', '#6c508c', 'https://centros.lasallefp.com/centros/la-salle-palma-islas-baleares/26', 'img/red-centros/26.webp', 0 FROM DUAL WHERE @crear_centros;
+INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo)
+SELECT 'La Salle Managua', 'Palencia', 'Centro de la red La Salle FP en Palencia. Ciclos como Cocina y restauración (FP Básica) · Fabricación y montaje (FP Básica) · Peluquería y estética (FP Básica).', 'LSMG', '#aa4f35', 'https://centros.lasallefp.com/centros/la-salle-managua-palencia/30', 'img/red-centros/30.webp', 0 FROM DUAL WHERE @crear_centros;
+-- Versión 4 (bases antiguas): las plazas «Centro EJEMPLO NN» pasan a ser centros de la red La Salle.
+-- Idempotente: una vez renombradas, la condición ya no coincide. Fuentes en docs/INVESTIGACION_CENTROS.md.
+UPDATE centros SET nombre = 'La Salle Buen Pastor', ciudad = 'Jerez de la Frontera (Cádiz)', descripcion = 'Centro de la red La Salle FP en Jerez de la Frontera. Ciclos como Servicios administrativos (FP Básica).', siglas = 'LSBP', stand_color = '#1f5faf', web = 'https://centros.lasallefp.com/centros/la-salle-buen-pastor-cadiz/29', imagen = 'img/red-centros/29.webp'
+    WHERE ejemplo = 1 AND siglas = 'E01' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'Colegio La Salle Santander', ciudad = 'Santander (Cantabria)', descripcion = 'Colegio de la red La Salle en Santander con Educación Infantil, Primaria, Secundaria y Bachillerato. Anfitrión de la feria.', siglas = 'LSST', stand_color = '#08756d', web = 'https://lasallesantander.es/', imagen = 'img/centro-santander.jpg'
+    WHERE ejemplo = 1 AND siglas = 'E02' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'La Salle Barceloneta', ciudad = 'Barcelona', descripcion = 'Centro de la red La Salle FP en Barcelona. Ciclos como Actividades comerciales (Grado medio) · Electromecánica de vehículos automóviles (Grado medio) · Gestión Administrativa (Grado medio).', siglas = 'LSBA', stand_color = '#6c508c', web = 'https://centros.lasallefp.com/centros/la-salle-barceloneta-barcelona/23', imagen = 'img/red-centros/barceloneta-fachada.webp'
+    WHERE ejemplo = 1 AND siglas = 'E03' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'Institución La Salle', ciudad = 'Madrid', descripcion = 'Centro de la red La Salle FP en Madrid. Ciclos como Administración de Sistemas Informáticos en Red (Grado superior) · Electromecánica de Vehículos Automóviles (Grado medio) · Gestión Administrativa (Grado medio).', siglas = 'ILS', stand_color = '#aa4f35', web = 'https://centros.lasallefp.com/centros/institucion-la-salle-madrid/16', imagen = 'img/red-centros/16.webp'
+    WHERE ejemplo = 1 AND siglas = 'E04' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'La Salle FMB Arcos de la Frontera', ciudad = 'Arcos de la Frontera (Cádiz)', descripcion = 'Centro de la red La Salle FP en Arcos de la Frontera. Ciclos como Administración y Finanzas (Grado superior) · Carrocería (Grado medio) · Gestión Administrativa (Grado medio).', siglas = 'LSAR', stand_color = '#1f5faf', web = 'https://centros.lasallefp.com/centros/la-salle-fmb-arcos-de-la-frontera-cadiz/6', imagen = 'img/red-centros/6.webp'
+    WHERE ejemplo = 1 AND siglas = 'E05' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'Colegio San Juan Bautista - La Salle (Los Corrales de Buelna)', ciudad = 'Los Corrales de Buelna (Cantabria)', descripcion = 'Centro de la red La Salle FP en Los Corrales de Buelna. Ciclos como Actividades comerciales (Grado medio) · Administración y Finanzas (Grado superior) · Automoción (Grado superior).', siglas = 'SJB', stand_color = '#08756d', web = 'https://centros.lasallefp.com/centros/colegio-san-juan-bautista-la-salle-los-corrales-de-buelna-cantabria/1', imagen = 'img/red-centros/1.webp'
+    WHERE ejemplo = 1 AND siglas = 'E06' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'La Salle Manlleu', ciudad = 'Manlleu (Barcelona)', descripcion = 'Centro de la red La Salle FP en Manlleu. Ciclos como Administración de Sistemas Informáticos en Red (Grado superior) · Administración y Finanzas (Grado superior) · Gestión Administrativa (Grado medio).', siglas = 'LSML', stand_color = '#6c508c', web = 'https://centros.lasallefp.com/centros/la-salle-manlleu-barcelona/24', imagen = 'img/red-centros/24.webp'
+    WHERE ejemplo = 1 AND siglas = 'E07' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'La Salle Griñón', ciudad = 'Griñón (Madrid)', descripcion = 'Centro de la red La Salle FP en Griñón. Ciclos como Sistemas Microinformáticos y Redes (Grado medio).', siglas = 'LSGR', stand_color = '#aa4f35', web = 'https://centros.lasallefp.com/centros/la-salle-grinon-madrid/2', imagen = 'img/red-centros/2.webp'
+    WHERE ejemplo = 1 AND siglas = 'E08' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'La Salle Viña', ciudad = 'Cádiz', descripcion = 'Centro de la red La Salle FP en Cádiz. Ciclos como Servicios administrativos (FP Básica).', siglas = 'LSVI', stand_color = '#1f5faf', web = 'https://centros.lasallefp.com/centros/la-salle-vina-cadiz/28', imagen = 'img/red-centros/28.webp'
+    WHERE ejemplo = 1 AND siglas = 'E09' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'Escuela Profesional La Salle Paterna', ciudad = 'Paterna (Valencia)', descripcion = 'Centro de la red La Salle FP en Paterna. Ciclos como Administración y Finanzas (Grado superior) · Electricidad y Electrónica (FP Básica) · Electromecánica de Vehículos Automóviles (Grado medio).', siglas = 'LSPA', stand_color = '#08756d', web = 'https://centros.lasallefp.com/centros/escuela-profesional-la-salle-paterna/21', imagen = 'img/red-centros/21.webp'
+    WHERE ejemplo = 1 AND siglas = 'E10' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'La Salle Santo Ángel', ciudad = 'Zaragoza', descripcion = 'Centro de la red La Salle en Zaragoza con Bachillerato y ciclos formativos de FP Básica, Grado Medio y Grado Superior, como Automatización y robótica industrial. Anfitrión de la feria.', siglas = 'LSSA', stand_color = '#6c508c', web = 'https://lasallesantoangel.es/', imagen = 'img/centro-santo-angel.png'
+    WHERE ejemplo = 1 AND siglas = 'E11' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'Irungo La Salle', ciudad = 'Irun (Gipuzkoa)', descripcion = 'Centro de la red La Salle FP en Irun. Ciclos como Administración y Finanzas (Grado superior) · Automatización y robótica industrial (Grado superior) · Mantenimiento electromecánico (Grado medio).', siglas = 'IRU', stand_color = '#aa4f35', web = 'https://centros.lasallefp.com/centros/irungo-la-salle-guipuzcoa/9', imagen = 'img/red-centros/9.webp'
+    WHERE ejemplo = 1 AND siglas = 'E12' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'La Salle Mollerussa', ciudad = 'Mollerussa (Lleida)', descripcion = 'Centro de la red La Salle FP en Mollerussa. Ciclos como Administración y Finanzas (Grado superior) · Automatización y robótica industrial (Grado superior) · Automoción (Grado superior).', siglas = 'LSMO', stand_color = '#1f5faf', web = 'https://centros.lasallefp.com/centros/la-salle-mollerussa-lleida/12', imagen = 'img/red-centros/12.webp'
+    WHERE ejemplo = 1 AND siglas = 'E13' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'La Salle Valladolid', ciudad = 'Valladolid', descripcion = 'Centro de la red La Salle FP en Valladolid. Ciclos como Gestión Administrativa (Grado medio) · Instalaciones eléctricas y automáticas (Grado medio) · Servicios administrativos (FP Básica).', siglas = 'LSVA', stand_color = '#08756d', web = 'https://centros.lasallefp.com/centros/la-salle-valladolid/20', imagen = 'img/red-centros/20.webp'
+    WHERE ejemplo = 1 AND siglas = 'E14' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'La Salle Girona', ciudad = 'Girona', descripcion = 'Centro de la red La Salle FP en Girona. Ciclos como Sistemas Microinformáticos y Redes (Grado medio).', siglas = 'LSGI', stand_color = '#6c508c', web = 'https://centros.lasallefp.com/centros/la-salle-girona/15', imagen = 'img/red-centros/15.webp'
+    WHERE ejemplo = 1 AND siglas = 'E15' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'La Salle Berrozpe', ciudad = 'Andoain (Gipuzkoa)', descripcion = 'Centro de la red La Salle FP en Andoain. Ciclos como Administración y Finanzas (Grado superior) · Electricidad y Electrónica (FP Básica) · Mantenimiento electromecánico (Grado medio).', siglas = 'BER', stand_color = '#aa4f35', web = 'https://centros.lasallefp.com/centros/la-salle-berrozpe-guipuzcoa/10', imagen = 'img/red-centros/10.webp'
+    WHERE ejemplo = 1 AND siglas = 'E16' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'La Salle Seu d''Urgell', ciudad = 'La Seu d''Urgell (Lleida)', descripcion = 'Centro de la red La Salle FP en La Seu d''Urgell. Ciclos como Administración y Finanzas (Grado superior) · Automoción (Grado superior) · Electromecánica de Vehículos Automóviles (Grado medio).', siglas = 'LSSU', stand_color = '#1f5faf', web = 'https://centros.lasallefp.com/centros/la-salle-seu-d-urgell-lleida/13', imagen = 'img/red-centros/13.webp'
+    WHERE ejemplo = 1 AND siglas = 'E17' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'La Salle La Estrella San Asensio', ciudad = 'San Asensio (La Rioja)', descripcion = 'Centro de la red La Salle FP en San Asensio. Ciclos como Actividades Agropecuarias (FP Básica) · Técnico en Producción Agropecuaria (Grado medio).', siglas = 'LSSE', stand_color = '#08756d', web = 'https://centros.lasallefp.com/centros/la-salle-la-estrella-san-asensio-la-rioja/31', imagen = 'img/red-centros/31.webp'
+    WHERE ejemplo = 1 AND siglas = 'E18' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'La Salle Palma', ciudad = 'Palma (Illes Balears)', descripcion = 'Centro de la red La Salle FP en Palma. Ciclos como Atención a personas en situación de dependencia (Grado medio) · Educación infantil (Grado superior) · Farmacia y Parafarmacia (Grado medio).', siglas = 'LSPM', stand_color = '#6c508c', web = 'https://centros.lasallefp.com/centros/la-salle-palma-islas-baleares/26', imagen = 'img/red-centros/26.webp'
+    WHERE ejemplo = 1 AND siglas = 'E19' AND nombre LIKE 'Centro EJEMPLO %';
+UPDATE centros SET nombre = 'La Salle Managua', ciudad = 'Palencia', descripcion = 'Centro de la red La Salle FP en Palencia. Ciclos como Cocina y restauración (FP Básica) · Fabricación y montaje (FP Básica) · Peluquería y estética (FP Básica).', siglas = 'LSMG', stand_color = '#aa4f35', web = 'https://centros.lasallefp.com/centros/la-salle-managua-palencia/30', imagen = 'img/red-centros/30.webp'
+    WHERE ejemplo = 1 AND siglas = 'E20' AND nombre LIKE 'Centro EJEMPLO %';
+-- Versión 5: fuera los vídeos de muestra y la marca de ejemplo de los centros (idempotente).
+DELETE FROM videos WHERE titulo LIKE 'EJEMPLO:%';
+UPDATE centros SET ejemplo = 0 WHERE ejemplo = 1;
+INSERT INTO ajustes (clave, valor) VALUES ('esquema_version','6')
+ON DUPLICATE KEY UPDATE valor = GREATEST(CAST(valor AS UNSIGNED), 6);
 COMMIT;

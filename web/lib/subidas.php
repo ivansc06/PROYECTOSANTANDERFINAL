@@ -4,6 +4,7 @@
 // carpeta privada y entrega por subida.php. De un SVG solo se conservan formas geométricas.
 
 require_once __DIR__ . "/nucleo.php";
+require_once __DIR__ . "/centros_red.php";
 
 const SUBIDAS_TIPOS = [
     "logo" => [
@@ -161,34 +162,17 @@ function subida_url(?string $id): string
 }
 
 /**
- * Emblema ficticio de un centro de EJEMPLO (siglas E01..E20 -> img/emblemas/ejemplo-nn.svg).
+ * Escudo de un centro de la red (img/emblemas/ejemplo-NN.svg, NN = número de plaza).
  * Solo se usa cuando el centro no tiene logo subido. Devuelve "" si no aplica o no existe el archivo.
  */
-function emblema_ejemplo(array $centro): string
+function emblema_centro(array $centro): string
 {
-    if (empty($centro["ejemplo"]) || !preg_match('/^E(0[1-9]|1[0-9]|20)$/D', (string) ($centro["siglas"] ?? ""), $m)) {
+    $numero = centro_numero_plaza($centro);
+    if (($numero ?? "") === "") {
         return "";
     }
-    $relativa = "img/emblemas/ejemplo-" . $m[1] . ".svg";
+    $relativa = "img/emblemas/ejemplo-" . $numero . ".svg";
     return is_file(__DIR__ . "/../" . $relativa) ? $relativa : "";
-}
-
-/**
- * Datos del vídeo de muestra de un centro de EJEMPLO: póster SVG local y, si existe en este servidor,
- * el reel local (los .mp4 no van al git). Devuelve null si el centro no es de ejemplo.
- */
-function video_ejemplo(array $centro): ?array
-{
-    if (empty($centro["ejemplo"]) || !preg_match('/^E(0[1-9]|1[0-9]|20)$/D', (string) ($centro["siglas"] ?? ""), $m)) {
-        return null;
-    }
-    $poster = "img/videos-ejemplo/ejemplo-" . $m[1] . ".svg";
-    if (!is_file(__DIR__ . "/../" . $poster)) {
-        return null;
-    }
-    $reels = ["reel-spot", "reel-pitch", "reel-socio", "reel-detras"];
-    $reel = "videos/" . $reels[((int) $m[1] - 1) % 4] . ".mp4";
-    return ["poster" => $poster, "reel" => is_file(__DIR__ . "/../" . $reel) ? $reel : null];
 }
 
 /** Ruta en disco de un id válido que exista, o null. */

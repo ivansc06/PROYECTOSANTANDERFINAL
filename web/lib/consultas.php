@@ -3,13 +3,14 @@
 // Todas con consultas preparadas. Ninguna devuelve emails de visitantes.
 
 require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/centros_red.php";
 
 const VOTO_OK = "ok";
 const VOTO_DUPLICADO = "duplicado";             // ya votó en esa categoría
 const VOTO_CERRADA = "cerrada";                 // votación cerrada o fuera de fechas
 const VOTO_NO_VERIFICADO = "no_verificado";     // cuenta sin verificar
 const VOTO_NO_PERMITIDO = "no_permitido";       // no es visitante (empresas y admin no votan) o no existe
-const VOTO_CENTRO_INVALIDO = "centro_invalido";
+const VOTO_EMPRESA_INVALIDA = "empresa_invalida";
 const VOTO_CATEGORIA_INVALIDA = "categoria_invalida";
 
 const VOTO_MENSAJES = [
@@ -18,7 +19,7 @@ const VOTO_MENSAJES = [
     VOTO_CERRADA => "La votación no está abierta ahora mismo.",
     VOTO_NO_VERIFICADO => "Tu cuenta todavía no está verificada.",
     VOTO_NO_PERMITIDO => "Solo los visitantes registrados pueden votar.",
-    VOTO_CENTRO_INVALIDO => "Ese centro no existe.",
+    VOTO_EMPRESA_INVALIDA => "Elige una de las empresas de la lista.",
     VOTO_CATEGORIA_INVALIDA => "Esa categoría de voto no existe.",
 ];
 
@@ -27,7 +28,7 @@ const STAND_MODELOS = ["clasico" => "Clásico", "arco" => "Arco", "mirador" => "
 
 /**
  * Modelo de stand que se dibuja: el guardado si es válido; si está vacío, «clasico».
- * Los centros de EJEMPLO sin modelo reparten los tres (E01 clásico, E02 arco, E03 mirador…)
+ * Los centros de la red sin modelo reparten los tres (E01 clásico, E02 arco, E03 mirador…)
  * para que el pabellón enseñe las variantes. No se guarda nada en la base de datos.
  */
 function centro_stand_modelo(array $centro): string
@@ -36,9 +37,10 @@ function centro_stand_modelo(array $centro): string
     if (isset(STAND_MODELOS[$guardado])) {
         return $guardado;
     }
-    if (!empty($centro["ejemplo"]) && preg_match('/^E(\d{2})$/D', (string) ($centro["siglas"] ?? ""), $m)) {
+    $numero = centro_numero_plaza($centro);
+    if ($numero !== null) {
         $claves = array_keys(STAND_MODELOS);
-        return $claves[((int) $m[1] - 1) % count($claves)];
+        return $claves[((int) $numero - 1) % count($claves)];
     }
     return "clasico";
 }
@@ -339,22 +341,83 @@ function votacion_abierta(): bool
     return estado_votacion() === 'abierta';
 }
 
-/** Comprueba permisos y plazo en la misma sentencia que anota el voto. */
-function votar(int $usuario_id, int $centro_id, string $categoria): string
+/* Los votos son para las 20 empresas simuladas de web/empresas.txt (desde el 03/12/2026).
+ * Cada empresa se identifica por una clave estable sacada de su nombre ("Ebro Autómata" → "ebro-automata"),
+ * no por su número de línea, para que reordenar el archivo no cambie a quién va cada voto. */
+
+/** Clave estable de una empresa a partir de su nombre. */
+function empresa_clave(string $nombre): string
+{
+    $t = mb_strtolower(trim($nombre), "UTF-8");
+    $t = strtr($t, ["á" => "a", "à" => "a", "ä" => "a", "â" => "a", "é" => "e", "è" => "e", "ë" => "e", "ê" => "e",
+        "í" => "i", "ì" => "i", "ï" => "i", "î" => "i", "ó" => "o", "ò" => "o", "ö" => "o", "ô" => "o",
+        "ú" => "u", "ù" => "u", "ü" => "u", "û" => "u", "ñ" => "n", "ç" => "c", "l·l" => "ll"]);
+    $t = preg_replace('/[^a-z0-9]+/', '-', $t);
+    return substr(trim($t, '-'), 0, 80);
+}
+
+/**
+ * Empresas que se pueden votar: [clave => ["id", "clave", "nombre", "sector", "centro"]], en el orden del archivo.
+ * Mismas reglas que leerEmpresas() de funciones.php (6 a 8 campos, nombre no vacío), así "id" coincide con empresa.php?id=.
+ * Los textos van sin escapar: se escapan al imprimir con h().
+ */
+function empresas_votables(?string $archivo = null): array
+{
+    static $cache = [];
+    $archivo = $archivo ?? dirname(__DIR__) . "/empresas.txt";
+    if (isset($cache[$archivo])) {
+        return $cache[$archivo];
+    }
+    $lista = [];
+    $n = 0;
+    if (is_readable($archivo)) {
+        foreach (file($archivo, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $linea) {
+            $linea = trim($linea);
+            if ($linea === "" || $linea[0] === "#") {
+                continue;
+            }
+            $campos = array_map("trim", explode("|", $linea));
+            if (count($campos) < 6 || count($campos) > 8 || $campos[0] === "") {
+                continue;
+            }
+            $n++;
+            $clave = empresa_clave($campos[0]);
+            if ($clave === "" || isset($lista[$clave])) {
+                continue;
+            }
+            $lista[$clave] = ["id" => $n, "clave" => $clave, "nombre" => $campos[0], "sector" => $campos[1], "centro" => $campos[3]];
+        }
+    }
+    return $cache[$archivo] = $lista;
+}
+
+/**
+ * Anota el voto de un visitante a una empresa en una categoría.
+ * Permisos (visitante verificado), categoría y plazo se comprueban en la misma sentencia que inserta;
+ * la empresa se comprueba antes contra empresas.txt. Un voto por categoría (UNIQUE en la tabla).
+ */
+function votar(int $usuario_id, string $empresa, string $categoria): string
 {
     $pdo = db();
     $ya = ahora();
+    if (!isset(empresas_votables()[$empresa])) {
+        // primero el plazo y la cuenta, para que el mensaje sea el útil
+        if (!votacion_abierta()) {
+            return VOTO_CERRADA;
+        }
+        return VOTO_EMPRESA_INVALIDA;
+    }
     $insertar = $pdo->prepare(
-        "INSERT INTO votos (usuario_id, centro_id, categoria, creado)
-         SELECT u.id, c.id, cat.clave, ?
-         FROM usuarios u CROSS JOIN centros c CROSS JOIN categorias_voto cat
-         WHERE u.id = ? AND u.rol = 'visitante' AND u.verificado = 1 AND c.id = ? AND cat.clave = ?
+        "INSERT INTO votos_empresas (usuario_id, empresa, categoria, creado)
+         SELECT u.id, ?, cat.clave, ?
+         FROM usuarios u CROSS JOIN categorias_voto cat
+         WHERE u.id = ? AND u.rol = 'visitante' AND u.verificado = 1 AND cat.clave = ?
            AND EXISTS (SELECT 1 FROM ajustes WHERE clave = 'votacion_abierta' AND valor = '1')
            AND NOT EXISTS (SELECT 1 FROM ajustes WHERE clave = 'votacion_inicio' AND valor > ?)
            AND NOT EXISTS (SELECT 1 FROM ajustes WHERE clave = 'votacion_fin' AND valor <> '' AND valor <= ?)"
     );
     try {
-        $insertar->execute([$ya, $usuario_id, $centro_id, $categoria, $ya, $ya]);
+        $insertar->execute([$empresa, $ya, $usuario_id, $categoria, $ya, $ya]);
     } catch (PDOException $e) {
         if (in_array((int) ($e->errorInfo[1] ?? 0), [19, 1062, 2067], true) && isset(votos_de_usuario($usuario_id)[$categoria])) {
             return VOTO_DUPLICADO;
@@ -376,29 +439,27 @@ function votar(int $usuario_id, int $centro_id, string $categoria): string
     if (!$fila['verificado']) {
         return VOTO_NO_VERIFICADO;
     }
-    return centro_por_id($centro_id) ? VOTO_CATEGORIA_INVALIDA : VOTO_CENTRO_INVALIDO;
+    return VOTO_CATEGORIA_INVALIDA;
 }
 
-/** Votos que ha dado un usuario: [categoria => centro_id]. Para marcar «ya votado». */
+/** Votos que ha dado un usuario: [categoria => clave de empresa]. Para marcar «ya votado». */
 function votos_de_usuario(int $usuario_id): array
 {
-    $st = db()->prepare("SELECT categoria, centro_id FROM votos WHERE usuario_id = ?");
+    $st = db()->prepare("SELECT categoria, empresa FROM votos_empresas WHERE usuario_id = ?");
     $st->execute([$usuario_id]);
     return $st->fetchAll(PDO::FETCH_KEY_PAIR);
 }
 
-/** Recuento de una categoría: [{id, nombre, siglas, ejemplo, votos}], de más a menos votos. Sin datos de votantes. */
+/** Recuento de una categoría: [{clave, id, nombre, centro, votos}] de todas las empresas, de más a menos votos. Sin datos de votantes. */
 function votos_resultados(string $categoria): array
 {
-    $st = db()->prepare(
-        "SELECT c.id, c.nombre, c.siglas, c.ejemplo, COUNT(v.id) AS votos
-         FROM centros c LEFT JOIN votos v ON v.centro_id = c.id AND v.categoria = ?
-         GROUP BY c.id, c.nombre, c.siglas, c.ejemplo
-         ORDER BY votos DESC, c.nombre ASC"
-    );
+    $st = db()->prepare("SELECT empresa, COUNT(*) AS votos FROM votos_empresas WHERE categoria = ? GROUP BY empresa");
     $st->execute([$categoria]);
-    return array_map(function ($f) {
-        $f["votos"] = (int) $f["votos"];
-        return $f;
-    }, $st->fetchAll());
+    $cuenta = $st->fetchAll(PDO::FETCH_KEY_PAIR);
+    $filas = [];
+    foreach (empresas_votables() as $clave => $e) {
+        $filas[] = ["clave" => $clave, "id" => $e["id"], "nombre" => $e["nombre"], "centro" => $e["centro"], "votos" => (int) ($cuenta[$clave] ?? 0)];
+    }
+    usort($filas, fn($a, $b) => [$b["votos"], $a["nombre"]] <=> [$a["votos"], $b["nombre"]]);
+    return $filas;
 }

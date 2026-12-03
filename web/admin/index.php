@@ -65,13 +65,13 @@ function asignar_stand(PDO $pdo): void
         $guardar = $pdo->prepare('UPDATE centros SET usuario_id = ? WHERE id = ? AND usuario_id IS NULL');
         $guardar->execute([$cuenta['id'], (int) $plaza]);
     } else {
-        // Una plaza de prueba con votos no se puede reasignar a una organización distinta.
-        $guardar = $pdo->prepare('UPDATE centros SET usuario_id = ?, nombre = ?, ejemplo = 0, siglas = NULL, descripcion = NULL
-            WHERE id = ? AND ejemplo = 1 AND usuario_id IS NULL AND NOT EXISTS (SELECT 1 FROM votos WHERE centro_id = ?)');
+        // Una plaza con votos no se puede reasignar a una organización distinta.
+        $guardar = $pdo->prepare('UPDATE centros SET usuario_id = ?, nombre = ?, siglas = NULL, descripcion = NULL
+            WHERE id = ? AND usuario_id IS NULL AND NOT EXISTS (SELECT 1 FROM votos WHERE centro_id = ?)');
         $guardar->execute([$cuenta['id'], $nombre, (int) $plaza, (int) $plaza]);
     }
     if ($guardar->rowCount() !== 1) {
-        throw new DomainException('El stand debe estar libre. Solo se puede cambiar el nombre al confirmar una plaza de ejemplo sin votos.');
+        throw new DomainException('El stand debe estar libre. Solo se puede cambiar el nombre al confirmar una plaza libre sin votos.');
     }
 }
 
@@ -161,7 +161,7 @@ require __DIR__ . '/../header.php';
                 </select>
                 <label class="form-label" for="nombre">Nombre confirmado del centro</label>
                 <input class="form-control" id="nombre" name="nombre" maxlength="150" aria-describedby="ayuda-nombre">
-                <p class="form-text" id="ayuda-nombre">Rellénalo para crear un centro o convertir una plaza de ejemplo. En blanco se conserva la ficha actual.</p>
+                <p class="form-text" id="ayuda-nombre">Rellénalo para crear un centro o convertir una plaza libre. En blanco se conserva la ficha actual.</p>
                 <label class="form-label" for="email-empresa">Correo de acceso</label>
                 <input class="form-control mb-2" id="email-empresa" name="email" type="email" maxlength="254" required autocomplete="off">
                 <label class="form-label" for="clave-empresa">Contraseña de acceso (mínimo <?= CLAVE_MIN ?> caracteres)</label>

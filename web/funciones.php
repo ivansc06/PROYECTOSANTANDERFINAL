@@ -14,8 +14,15 @@ function leerCentros() {
             continue;
         }
         $campos = array_map("trim", explode("|", $linea));
-        if (count($campos) != 6 || $campos[0] == "") {
+        // 6 columnas (formato antiguo) u 8 (con proyecto real y fuente)
+        if (count($campos) < 6 || count($campos) > 8 || $campos[0] == "") {
             continue;
+        }
+        $campos = array_pad($campos, 8, "");
+        // proyecto real de alumnos: solo http o https; si no, queda vacio
+        $proyecto = $campos[6];
+        if (!filter_var($proyecto, FILTER_VALIDATE_URL) || !preg_match("#^https?://#i", $proyecto)) {
+            $proyecto = "";
         }
         // solo enlaces http o https; si no, se deja como "#"
         $url = $campos[4];
@@ -47,7 +54,8 @@ function leerCiudades($centros) {
 }
 
 // lee empresas.txt: una linea por empresa SIMULADA
-// nombre|sector|descripcion|centro|logo|sala virtual (las lineas con # son comentarios)
+// nombre|sector|descripcion|centro|logo|sala virtual|proyecto de los alumnos|fuente
+// (las dos ultimas son opcionales; las lineas con # son comentarios)
 // el id de cada empresa es su numero de linea valida (1, 2, 3...)
 function leerEmpresas() {
     $empresas = array();
@@ -60,7 +68,7 @@ function leerEmpresas() {
             continue;
         }
         $campos = array_map("trim", explode("|", $linea));
-        if (count($campos) != 6 || $campos[0] == "") {
+        if (count($campos) < 6 || count($campos) > 8 || $campos[0] == "") {
             continue;
         }
         // solo enlaces http o https; si no, se deja como "#" (enlace por confirmar)
@@ -68,6 +76,12 @@ function leerEmpresas() {
         if (!filter_var($sala, FILTER_VALIDATE_URL) || !preg_match("#^https?://#i", $sala)) {
             $sala = "#";
         }
+        // proyecto real de los alumnos (opcional): mismo filtro, vacio si no vale
+        $proyecto = isset($campos[6]) ? $campos[6] : "";
+        if (!filter_var($proyecto, FILTER_VALIDATE_URL) || !preg_match("#^https?://#i", $proyecto)) {
+            $proyecto = "";
+        }
+        $fuente = isset($campos[7]) ? $campos[7] : "";
         $empresas[] = array(
             "id" => count($empresas) + 1,
             "nombre" => htmlspecialchars($campos[0]),
@@ -76,6 +90,8 @@ function leerEmpresas() {
             "centro" => htmlspecialchars($campos[3]),
             "logo" => basename($campos[4]),
             "sala" => htmlspecialchars($sala),
+            "proyecto" => htmlspecialchars($proyecto),
+            "fuente" => htmlspecialchars($fuente),
             "siglas" => htmlspecialchars(mb_strtoupper(mb_substr($campos[0], 0, 2)))
         );
     }

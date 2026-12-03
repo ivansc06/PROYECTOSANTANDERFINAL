@@ -2,13 +2,15 @@
 // Esquema de la base de datos de la feria.
 // SQLite se instala aquí. MySQL utiliza el mismo base_datos.sql que se importa desde el cliente SQL.
 
-const ESQUEMA_VERSION = 3;
+require_once __DIR__ . "/centros_red.php";
+
+const ESQUEMA_VERSION = 6;
 
 // Las tres categorías de voto (clave => [nombre, descripción])
 const CATEGORIAS_VOTO = [
-    "mejor-stand" => ["Mejor stand", "El stand virtual mejor presentado."],
+    "mejor-stand" => ["Mejor stand", "El puesto del mercadillo mejor presentado."],
     "innovador"   => ["Proyecto más innovador", "La empresa simulada con la idea más original."],
-    "publico"     => ["Favorito del público", "El centro que más te ha gustado en general."],
+    "publico"     => ["Favorito del público", "La empresa que más te ha gustado en general."],
 ];
 
 // Ajustes iniciales (solo se crean si no existen)
@@ -100,6 +102,16 @@ function esquema_sqlite(): array
         "CREATE INDEX IF NOT EXISTS idx_intentos_email ON intentos_login (email, momento)",
         "CREATE INDEX IF NOT EXISTS idx_intentos_ip ON intentos_login (ip, momento)",
         "CREATE INDEX IF NOT EXISTS idx_votos_categoria ON votos (categoria, centro_id)",
+        // Versión 6: se vota a las empresas de web/empresas.txt (clave = nombre normalizado, ver empresa_clave()).
+        "CREATE TABLE IF NOT EXISTS votos_empresas (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+            empresa TEXT NOT NULL,
+            categoria TEXT NOT NULL REFERENCES categorias_voto(clave),
+            creado TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE (usuario_id, categoria)
+        )",
+        "CREATE INDEX IF NOT EXISTS idx_votos_empresas_categoria ON votos_empresas (categoria, empresa)",
     ];
 }
 
@@ -134,23 +146,28 @@ function migrar_sqlite(PDO $pdo): void
             foreach (CATEGORIAS_VOTO as $clave => [$nombre, $descripcion]) {
                 $st->execute([$clave, $nombre, $descripcion]);
             }
+            // Versión 6: las descripciones hablan de empresas, no de centros.
+            $st = $pdo->prepare("UPDATE categorias_voto SET descripcion = ? WHERE clave = ?");
+            foreach (CATEGORIAS_VOTO as $clave => [, $descripcion]) {
+                $st->execute([$descripcion, $clave]);
+            }
             $st = $pdo->prepare("INSERT OR IGNORE INTO ajustes (clave, valor) VALUES (?, ?)");
             foreach (AJUSTES_INICIALES as $clave => $valor) {
                 $st->execute([$clave, $valor]);
             }
             $pdo->exec("UPDATE ajustes SET valor = '0' WHERE clave = 'registro_autoverifica'");
             if (!$pdo->query("SELECT 1 FROM centros LIMIT 1")->fetchColumn()) {
-                $colores = ["#1f5faf", "#08756d", "#6c508c", "#aa4f35"];
-                $st = $pdo->prepare("INSERT INTO centros (nombre, descripcion, siglas, stand_color, ejemplo) VALUES (?, ?, ?, ?, 1)");
-                for ($i = 1; $i <= 20; $i++) {
-                    $numero = sprintf("%02d", $i);
-                    $st->execute(["Centro EJEMPLO $numero", "PENDIENTE de confirmación por la organización.", "E$numero", $colores[($i - 1) % 4]]);
+                // Instalación nueva: los 20 centros de la red La Salle (docs/INVESTIGACION_CENTROS.md).
+                $st = $pdo->prepare("INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo) VALUES (?, ?, ?, ?, ?, ?, ?, 0)");
+                foreach (CENTROS_RED as $c) {
+                    $st->execute([$c["nombre"], $c["ciudad"], $c["descripcion"], $c["siglas"], $c["color"], $c["web"], $c["imagen"]]);
                 }
             }
-            // Versión 3: cada centro de ejemplo recibe un vídeo de muestra aprobado (el póster y el reel salen de video_ejemplo()).
-            $pdo->exec("INSERT INTO videos (centro_id, titulo, aprobado)
-                SELECT id, 'EJEMPLO: vídeo de presentación del stand', 1 FROM centros
-                WHERE ejemplo = 1 AND NOT EXISTS (SELECT 1 FROM videos WHERE videos.centro_id = centros.id)");
+            // Versión 4 (bases antiguas): las plazas «Centro EJEMPLO NN» pasan a ser centros de la red La Salle.
+            centros_red_migrar($pdo);
+            // Versión 5: fuera los vídeos de muestra y la marca de ejemplo de los centros (idempotente).
+            $pdo->exec("DELETE FROM videos WHERE titulo LIKE 'EJEMPLO:%'");
+            $pdo->exec("UPDATE centros SET ejemplo = 0 WHERE ejemplo = 1");
             $pdo->prepare("INSERT OR REPLACE INTO ajustes (clave, valor) VALUES ('esquema_version', ?)")->execute([(string) ESQUEMA_VERSION]);
         }
         $pdo->exec("COMMIT");

@@ -624,18 +624,6 @@ function montarPabellon(T, stands) {
         })));
     });
 
-    // para las pruebas desde la consola: __pabellon.stands, __pabellon.puntoDe(i)
-    window.__pabellon = {
-        stands: stands.length,
-        llamadas: () => render.info.render.calls,
-        puntoDe(i) {
-            const caja = canvas.getBoundingClientRect();
-            const m = MODELOS[stands[i].modelo] || MODELOS.clasico;
-            const p = posiciones[i].clone().add(new T.Vector3(m.emblema.p[0], m.emblema.p[1], m.emblema.p[2])).project(camara);
-            return { x: caja.left + (p.x * 0.5 + 0.5) * caja.width, y: caja.top + (0.5 - p.y * 0.5) * caja.height };
-        },
-    };
-
     return {
         destruir() {
             control.abort();
@@ -648,7 +636,6 @@ function montarPabellon(T, stands) {
             for (const recurso of liberar) recurso.dispose();
             render.dispose();
             render.forceContextLoss();
-            delete window.__pabellon;
         },
     };
 }

@@ -24,7 +24,6 @@ export function iniciarScroll() {
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
-    window.__lenis = lenis; // por si otra parte necesita pararlo (lenis.stop())
 
     const altoVentana = () => window.innerHeight;
     const yaVisible = (el) => el.getBoundingClientRect().top < altoVentana() * 0.9;
