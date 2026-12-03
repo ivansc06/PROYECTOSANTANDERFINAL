@@ -1,142 +1,140 @@
-# Business Match 2027 · Plan para seguir en Claude Code
+# Business Match 2027 · Plan v2: una web que impresione, hecha con IA
 
-Grupo 8 (Santander_5x8): Iván, David y Diego. Documento preparado el 01/12/2026 para retomar el trabajo en Claude Code desde
-`D:\Proyectos_Importantes\PROYECTOSANTANDERFINAL` (repo `github.com/ivansc06/PROYECTOSANTANDERFINAL`, rama `main`).
+Grupo 8 (Santander_5x8): Iván, David y Diego. Versión del 02/12/2026. Sustituye al plan del 01/12, que sigue en el historial de git.
+Repo: `D:\Proyectos_Importantes\PROYECTOSANTANDERFINAL` (`github.com/ivansc06/PROYECTOSANTANDERFINAL`).
 
-Lee primero `CLAUDE.md` y `README.md`. Este archivo dice **qué hemos decidido** y **en qué orden lo hacemos**.
+**Qué cambia:** el proyecto ya no consiste en aprender a hacer la web a mano. Consiste en demostrar **quién usa mejor la IA**.
+Otros grupos tienen modelos 3D interactivos, cursores con la estrella de La Salle y efectos muy cuidados, todo hecho con IA.
+Nuestra web tiene que estar a ese nivel o por encima, y tenemos que poder enseñar **cómo** lo hemos conseguido.
 
 ---
 
-## 1. Estado a 01/12/2026
+## 1. Lo que no cambia (restricciones)
+
+- **Los 7 puntos de la solicitud de Santander** (`docs/solicitud-rediseno-web.pdf`) se siguen cumpliendo.
+- **Solo contenido confirmado por la organización.** Si falta un dato, se marca como pendiente; no se inventa.
+- **Todo en local, nada de CDN.** La red del centro puede no tener internet. Librerías, fuentes, modelos 3D y texturas van dentro de `web/`.
+- **El servidor solo sirve PHP y archivos.** No hay Node en el servidor: si algún día usamos un paso de compilación, se sube el resultado. Por defecto, **sin compilación**: módulos ES con `importmap`.
+- **La web vive en `/web/`** (http://172.26.10.1:8088/web/). Rutas siempre relativas. Se sube por FTP con FileZilla, solo desde la red del centro.
+- **El repo es público:** nada de claves, caras, vídeos ni datos personales. `material/videos`, `material/audios`, `*.mp4` e `inscripciones.*` ya están en `.gitignore`.
+- **Repo compartido:** se trabaja en la rama `rediseno-3d`. Diego revisa cada cambio antes del commit y decide cuándo pasa a `main`.
+- **Avisos de IA:** todo avatar o voz generados con IA llevan un aviso visible (AI Act, art. 50).
+
+---
+
+## 2. Estado a 02/12/2026
 
 | Qué | Estado |
 |---|---|
-| Fusión de la carpeta LOCAL | Revisada y subida (commit «Cambios (01/12)»). `Proyecto_Santander5x8_LOCAL` se puede borrar si aún existe. |
-| Fase 0 · base técnica | Hecha en local, **falta commit**: `footer.php` carga el JS de Bootstrap en local y `base_datos.sql` ya usa `USE proyecto_santander`. |
-| Fase 1 · diseño Cantábrico | **En curso**: fuentes descargadas en `web/fuentes/` y variables nuevas en el `:root` de `hola.css`. |
-| Documento del grupo | `docs/entregas/Rediseno_web_BusinessMatch2027_G8.pdf` (y su `.pptx` editable). |
-| Documentación individual | `docs/entregas/Doc_Individual/` (una carpeta por persona). |
-
-### Problemas que siguen abiertos
-
-1. **`web/centros.txt` solo tiene comentarios.** La página de centros sale vacía y el formulario de inscripción no tiene centros para elegir.
-2. **La web no usa la base de datos todavía.** Lee archivos.
-3. **Falta comprobar en el centro** que el servidor cargue los estilos ahora que Bootstrap va en local (F12 → Red).
+| Base técnica (Bootstrap CSS y JS en local, `USE` de la BBDD) | Hecho y con commit |
+| Paleta Cantábrico, Outfit e Inter en local (`hola.css`, `web/fuentes/`) | Hecho en local |
+| Asistente pixel art (`web/asistente.js`): 3 avatares, audios por persona, respuestas pregrabadas y boca sincronizada con el audio | Funciona en local |
+| Servidor | Actualizado el 02/12 a las 08:27, pero le faltan el `asistente.js` y el `config.php` nuevos, `audios/ivan`, `audios/david` y los avatares de Iván y David. Su `centros.txt` no coincide con el local |
+| Base de datos | `base_datos.sql` listo; la web aún lee archivos. Falta saber si el servidor tiene MySQL |
 
 ---
 
-## 2. Decisiones tomadas
+## 3. Dirección visual: «Cantábrico 3D»
 
-### 2.1 Dirección visual: **A · Cantábrico**
+Se mantiene la paleta (fondo `#fafaf7`, tinta `#0e2a3b`, azul `#1f5faf`, turquesa `#12b5a5`, coral `#ff6b4a`, amarillo `#ffd100`), con Outfit para títulos e Inter para texto.
+Lo nuevo es el **movimiento y la profundidad**: el mar Cantábrico como escena viva y la estrella de La Salle como firma.
 
-Documento de referencia: `docs/entregas/Rediseno_web_BusinessMatch2027_G8.pdf`. Idea: Santander y el mar, con mucho blanco. El azul baja del ~70 % actual a un ~10 %.
-
-| Token | Hex | Uso | Proporción |
-|---|---|---|---|
-| `--blanco-roto` | `#fafaf7` | Fondo principal | ~58 % |
-| `--tinta` | `#0e2a3b` | Texto, menú, botón principal | ~20 % |
-| `--azul` | `#1f5faf` | Enlaces, detalles, una ola | ~10 % |
-| `--turquesa` | `#12b5a5` | Mar, estados positivos, etiquetas | ~7 % |
-| `--coral` | `#ff6b4a` | Llamadas a la acción («Inscríbete»), lo urgente | ~5 % |
-| `--amarillo` | `#ffd100` | Detalle institucional de La Salle (sol, insignias) | puntual |
-
-- **Letras:** Outfit (títulos, 500/800) e Inter (texto, 400/600). **Alojadas en local** en `web/fuentes/` (woff2), porque la red del centro puede no tener internet.
-- **Firma gráfica:** olas en SVG al pie de la portada y como separadores entre secciones.
-- **Componentes:** botones en píldora, tarjetas blancas con borde fino, contador en cajas blancas y modo oscuro con la misma paleta de noche.
-- **Accesibilidad:** contraste AA. Sobre coral, texto tinta (5,3:1); el blanco no cumple (2,8:1). El turquesa no sirve para texto sobre blanco (2,5:1). Foco visible y `prefers-reduced-motion`.
-- La solicitud pide azul y amarillo como colores institucionales, pero también dice que «texto, idioma y colores son a vuestra elección». **Hay que explicar el cambio a Santander** (el jueves vienen a Zaragoza).
-- **Migración en `hola.css`:** `--azul` y `--amarillo` cambian de valor; las variables antiguas (`--azul-oscuro`, `--gris`, `--borde`…) se quedan hasta que ningún `var()` las use. El botón principal usa `--accion: var(--tinta)` y `--accion-hover: var(--azul)`; el coral, para «Inscríbete».
-
-### 2.2 Funciones elegidas (los cuatro bloques)
-
-**Experiencia**
-- **Mi agenda:** marcar actividades favoritas (localStorage) y descargarlas en `.ics`.
-- **«Ahora en directo»:** cuando llega la fecha, el contador muestra la actividad en curso según `config.php`.
-- **Buscador y filtros de centros:** por ciudad, sector y estudios, sin recargar.
-- **PWA instalable:** `manifest.webmanifest` y un *service worker* que guarda en caché las páginas, CSS, JS, fuentes y vídeos.
-- **Modo oscuro y accesibilidad.**
-- **Opcional:** español e inglés; mapa de centros (Leaflet), que necesita internet y lleva plan B con la lista.
-
-**Business Match real**
-- **Haz tu match:** 3 preguntas (intereses, sector, qué buscas) y sugerencia de centros o proyectos afines, con una puntuación por etiquetas.
-- **Escaparate de proyectos:** fichas por centro con votación del público (un voto por dispositivo y por proyecto, guardado en la base de datos).
-- **Pasaporte:** sellos al visitar centros, foros y reels, con insignias guardadas en localStorage.
-
-**Gestión con BBDD (David e Iván)**
-- **Panel de administración:** login con `password_hash` y sesiones, y CRUD de centros, programa, foros, reels y proyectos. Sustituye a `centros.txt` y a los arrays de `config.php`.
-- **Reservas 1:1:** huecos de 15 minutos por centro, sin solapes (restricción `UNIQUE`).
-- PHP con **PDO y consultas preparadas**, la contraseña de la BBDD en `web/config.local.php` (en `.gitignore`) y un `config.local.example.php` con la plantilla.
-
-**IA en la web**
-- **Asistente «Pregunta a Business Match» con avatar pixel art** (detalle en el punto 2.3).
-- Subtítulos `.vtt` en reels y vídeos, y versión en inglés con la traducción de HeyGen.
-- **Registro de uso de la IA** en `docs/registro-ia.md`.
-
-### 2.3 Vídeos y avatares con IA
-
-**A) Vídeo real del equipo.** Sección «Equipo» con foto y un vídeo corto real. Está pensada para 6 personas: nosotros 3 y los 3 del equipo de Marketing de Santander. **Por ahora solo salimos nosotros 3.** El jueves se les pide permiso (nombre, foto, rol y, si quieren, avatar) y se añaden después.
-
-**B) Un avatar por sección (HeyGen).**
-- Cada uno crea **su propio gemelo digital en su propia cuenta**: 2–5 min de vídeo y un vídeo de consentimiento grabado en directo (webcam o móvil).
-- Plan gratis: 1 gemelo por cuenta y 3 vídeos al mes de hasta 1 min, a 720p y con marca de agua. Con las 3 cuentas salen 9 vídeos al mes. Si queréis 1080p sin marca, un mes de Creator (29 $).
-- Guiones de 30–45 s escritos por nosotros y guardados en `docs/guiones/`:
-  - Diego: Inicio, Programa y Reels.
-  - Iván: Centros e Inscripción.
-  - David: Foros y Proyectos.
-- Los `.mp4` (720p, comprimidos con ffmpeg) van en `web/videos/`, con subtítulos `.vtt`. **Nunca se cargan desde internet.**
-
-**C) Asistente con cara pixel art (la idea estrella).**
-
-Objetivo: en cada visita aparece, al azar, uno de los 3 creadores en **pixel art**, parecido a cada uno de nosotros. Gesticula y habla mientras responde.
-
-- **Gestos:** se toman de nuestros vídeos de HeyGen (saludo, reposo y respuestas frecuentes) y se pasan a pixel art con la paleta Cantábrico, por ejemplo con un `<canvas>` a baja resolución e `image-rendering: pixelated`.
-- **Actitudes:** saluda, escucha, piensa y responde.
-- **Respuestas pregrabadas:** el visitante elige una pregunta frecuente y el avatar contesta con su clip.
-- **Sin llamadas a ninguna API en tiempo real** (descartados LiveAvatar y n8n): todo va dentro de la web y funciona sin internet.
-- Avisos obligatorios: «Estás hablando con un asistente de IA» y, en cada avatar, «Avatar generado con IA a partir de [nombre], con su consentimiento».
-
-**D) «Cómo se hizo».** Un vídeo o diapositivas con el proceso (guion → grabación → consentimiento → gemelo → pixelado → integración). Es lo que demuestra dominio de la IA en la defensa.
+- **Firma:** la estrella de La Salle (cursor, 3D de la portada, sellos del pasaporte). Se usa **el archivo oficial** que nos dé la organización (SVG). No se redibuja de memoria.
+- **Movimiento con intención:** cada animación explica algo (llegar a una sección, contar, destacar). Nada de efectos sueltos.
+- **Contraste AA**, foco visible y versión tranquila con `prefers-reduced-motion`.
 
 ---
 
-## 3. Hoja de ruta
+## 4. Funciones «wow», por prioridad
 
-| Fase | Qué | Responsable | Listo cuando… |
-|---|---|---|---|
-| **0 · Base técnica** | Bootstrap CSS y JS en local y `USE` corregido en `base_datos.sql`. **Hecho en local; falta commit** | Todos (Diego revisa) | La web se ve con estilos en http://172.26.10.1:8088/web/ |
-| **1 · Diseño Cantábrico** | Tokens CSS, fuentes locales, componentes, olas SVG, modo oscuro; nueva portada, centros, programa, foros y reels | Diego | Las 6 páginas con el nuevo estilo, AA y bien en el móvil |
-| **2 · Experiencia** | Agenda `.ics`, «ahora en directo», buscador y filtros, PWA, pasaporte | Diego e Iván | Funciona sin internet en el centro |
-| **3 · Datos y gestión** | Esquema MySQL ampliado (proyectos, votos, reservas, usuarios admin), PDO, panel admin, escaparate con votos, reservas 1:1, Haz tu match | David e Iván | CRUD completo y datos de ejemplo marcados |
-| **4 · IA** | Gemelos HeyGen, guiones, vídeos por sección, asistente pixel art con actitudes y respuestas pregrabadas, subtítulos y avisos | Diego, con Iván y David en sus vídeos | 6 vídeos etiquetados y asistente con FAQ sin internet |etiquetados y asistente con FAQ sin internet |
-| **5 · Equipo Santander** | Fotos, roles y, si quieren, avatares de los 3 de Marketing | Todos, tras el jueves | Con su permiso por escrito |
-| **6 · Defensa** | «Cómo se hizo», registro de IA, presentación | Todos | Ensayo cronometrado |
+**P1 · Imprescindibles**
+1. **Portada 3D interactiva (three.js):** la estrella de La Salle en 3D, extruida desde el SVG oficial, flotando sobre un mar con *shader* de olas. Reacciona al ratón y al scroll. Si no hay WebGL o se pide menos movimiento: imagen estática.
+2. **Cursor con la estrella:** cursor propio con un seguidor suave y una pequeña estela. Crece sobre enlaces y botones. Solo con ratón; en pantallas táctiles y con teclado se usa el normal.
+3. **Scroll con historia (GSAP ScrollTrigger y Lenis):** las secciones entran con ritmo, los números cuentan y el contador se monta al llegar.
+4. **Transiciones entre páginas** con la View Transitions API (entre documentos), con alternativa si el navegador no la tiene.
+5. **Tarjetas de centros** con inclinación 3D, brillo que sigue al ratón y filtros animados (GSAP Flip).
+6. **Asistente pixel art integrado** en el nuevo diseño: entrada animada, bocadillo con el texto escribiéndose y el aviso «Avatar generado con IA».
 
----
+**P2 · Si da tiempo**
+- **Globo o mapa 3D de centros** con marcadores de los centros confirmados (`centros.txt`).
+- Botones magnéticos y microinteracciones; sonido opcional, apagado por defecto.
+- Modo oscuro «noche en el Cantábrico».
+- Pasaporte con sellos (estrellas) y «Haz tu match» (3 preguntas).
 
-## 4. Normas de trabajo con IA
-
-- **Cada uno entiende y sabe explicar lo que firma.** Si Claude Code propone código, se lee, se comenta y se prueba antes del commit. `CLAUDE.md`: «Diego hace el trabajo; Claude guía, explica y revisa».
-- **Commits pequeños**, con mensaje claro y con el nombre de quien lo hace. El historial tiene que reflejar el reparto real.
-- **`docs/registro-ia.md`**: fecha, herramienta, para qué y qué cambió la persona. Es la respuesta honesta a «¿qué hizo la IA?».
-- **Nada de claves en el repo:** la contraseña de la BBDD va en `web/config.local.php` (en `.gitignore`).
-- **Sin datos personales en git:** `inscripciones.*` ya está en `.gitignore`. Las fotos y vídeos del equipo solo con permiso.
-- **Etiquetado:** todo vídeo o voz generados con IA que parezcan reales llevan un aviso visible. El artículo 50 del AI Act obliga a avisar de los *deepfakes* desde agosto de 2026.
-- **Offline primero:** todo lo esencial funciona sin internet en el servidor del centro. Lo que necesite conexión tiene plan B.
+**P3 · Con base de datos** (solo si el servidor tiene MySQL): panel de administración, reservas 1:1 de 15 min y votos del escaparate. PDO, consultas preparadas, claves en `web/config.local.php`.
 
 ---
 
-## 5. Preguntas abiertas
+## 5. Base técnica
 
-1. ¿El servidor 172.26.10.1 tiene **MySQL**? Hay que preguntarlo al profesor antes de la fase 3.
-2. ¿Qué opina el profesor del uso de avatares de IA y del registro de IA? Mejor saberlo antes de la defensa.
-3. ¿Aceptan los 3 de Santander el cambio de paleta y aparecer en la web? Se les pregunta el jueves en Zaragoza.
-4. ¿Presupuesto? Un mes de HeyGen Creator (29 $) es opcional, solo si queremos 1080p sin marca de agua.
-5. ¿Las entregas individuales van al repo del grupo o se quedan fuera?
+- **Librerías en `web/vendor/`**, con la versión fijada y su licencia al lado:
+  - three.js (MIT)
+  - GSAP con ScrollTrigger y Flip: gratis, plugins incluidos, con la licencia estándar de Webflow
+  - Lenis (MIT)
+- **Módulos ES con `importmap`** en `header.php`. Un JS por función en `web/js/` (`cursor.js`, `escena-portada.js`, `scroll.js`…).
+- **Modelos 3D:** glTF/GLB comprimidos, en `web/modelos/`. Si hace falta, decodificador en local.
+- **Presupuesto de rendimiento:**
+  - Portada por debajo de 3 MB (sin contar vídeos).
+  - 60 fps en un portátil del centro.
+  - La escena 3D se carga después del contenido y se pausa si la pestaña no se ve o la escena sale de pantalla.
+- **El contenido va en HTML, no dentro del canvas:** buscadores, lectores de pantalla y el móvil lo tienen que ver.
+- **Pruebas visuales:** capturas de escritorio y móvil, antes y después de cada cambio, en `docs/proceso/`.
 
 ---
 
-## 6. Para arrancar en Claude Code
+## 6. Equipo de agentes
 
-Abre la terminal en `D:\Proyectos_Importantes\PROYECTOSANTANDERFINAL`, ejecuta `claude` y empieza con algo así:
+Usamos **los mismos subagentes de Aria** que ya están configurados en Claude Code (`~/.claude/agents/`: `rapido`, `normal` y `experto`). Antes de empezar, se comprueba con `/agents` cuáles hay. No se crean agentes nuevos sin preguntar.
 
-> Lee CLAUDE.md, README.md y docs/PLAN_CLAUDE_CODE.md. Estamos en la fase 1. Ya tengo las variables de la paleta Cantábrico en el `:root` de hola.css: revísalas y guíame para usarlas en el header y los botones. Explícame cada paso antes de hacerlo; lo escribo yo y no hagas commit.
+| Trabajo | Agente |
+|---|---|
+| Buscar en el código, renombrar, tareas mecánicas, documentación | `rapido` |
+| Maquetación, CSS, JS de interacción, PHP | `normal` |
+| Escena 3D, *shaders*, arquitectura, rendimiento, revisión final | `experto` |
+| Comprobación visual con capturas (escritorio y móvil) | `normal` |
+
+El modelo caro, solo para lo difícil. Si un trabajo no encaja, se pregunta a Diego.
+
+---
+
+## 7. Lo que se evalúa: cómo usamos la IA
+
+- **`docs/registro-ia.md`:** una entrada por sesión, con:
+  - la fecha y el agente o modelo;
+  - el encargo resumido;
+  - qué generó la IA;
+  - qué revisó, cambió o descartó la persona.
+- **`docs/proceso/`:** capturas antes y después, y los prompts que mejor han funcionado.
+- **«Cómo se hizo»:** un vídeo o unas diapositivas para la defensa con el proceso completo: idea → prompt → agentes → revisión → resultado.
+- Cada miembro sabe explicar qué pidió, qué hizo la IA y qué decidió él.
+
+---
+
+## 8. Hoja de ruta
+
+| Fase | Qué | Listo cuando… |
+|---|---|---|
+| **0** | Base técnica | Hecho |
+| **1 · Cimientos** | Rama `rediseno-3d`, `web/vendor/` con las librerías, `importmap`, cursor con la estrella y Lenis | El cursor y el scroll suave funcionan en las 6 páginas sin internet |
+| **2 · Portada 3D** | Estrella 3D sobre el mar con *shader*, interacción y alternativa estática | 60 fps en el portátil del centro y portada por debajo de 3 MB |
+| **3 · Movimiento** | ScrollTrigger, transiciones entre páginas y tarjetas de centros con inclinación y filtros | Las 6 páginas con el nuevo movimiento, AA y bien en el móvil |
+| **4 · Asistente y centros** | Asistente integrado en el nuevo diseño; globo o mapa 3D (P2) | Asistente con los 3 avatares y aviso de IA |
+| **5 · Datos** | Panel, reservas y votos (solo si hay MySQL) | CRUD completo con datos de ejemplo marcados |
+| **6 · Pulido** | Rendimiento, accesibilidad, modo sin internet y prueba en el servidor real | Funciona en http://172.26.10.1:8088/web/ desde un PC del centro |
+| **7 · Defensa** | «Cómo se hizo», registro de IA y presentación | Ensayo cronometrado |
+
+---
+
+## 9. Preguntas abiertas
+
+1. **El SVG oficial de la estrella de La Salle:** pedírselo a la organización o al centro.
+2. **¿Los PCs del centro y el proyector tiran de WebGL?** Probarlo en la fase 2.
+3. **¿Tiene MySQL el servidor?** Decide si hay fase 5.
+4. **¿Acepta Santander la paleta y salir en la web?** Se les pregunta el jueves.
+5. **El `centros.txt` del servidor no coincide con el local.** Averiguar cuál es el bueno.
+
+---
+
+## 10. Prompt de arranque
+
+Está en el mensaje del chat del 02/12 y se pega tal cual en Claude Code, abierto en la carpeta del repo.

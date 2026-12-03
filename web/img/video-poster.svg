@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 480" role="img" aria-label="Póster de vídeo de ejemplo">
+  <rect width="270" height="480" fill="#1f5faf"/>
+  <rect x="0" y="360" width="270" height="120" fill="#002a55"/>
+  <circle cx="135" cy="210" r="46" fill="#ffd100"/>
+  <path d="M122 188 L158 210 L122 232 Z" fill="#002a55"/>
+  <text x="135" y="320" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">Business Match</text>
+  <text x="135" y="346" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#ffffff">Vídeo de ejemplo 9:16</text>
+</svg>

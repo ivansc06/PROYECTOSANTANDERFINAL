@@ -1,0 +1,175 @@
+/* Capa «Cantábrico 3D»: cursor, animaciones de scroll, transiciones, tarjetas y portada 3D.
+   Va después de hola.css. Los colores salen de las variables de hola.css (:root). */
+
+/* ---------- 1. Estado inicial de las animaciones ----------
+   Solo mientras carga el JS (html.js-anim lo pone header.php y lo quita scroll.js).
+   Sin JS o con «reducir movimiento» todo se ve normal. */
+.js-anim [data-anim]:not([data-anim="contar"]) { opacity: 0; }
+
+/* ---------- 2. Cursor con la estrella ---------- */
+.cursor-propio, .cursor-propio * { cursor: none !important; }
+.cursor-propio :is(input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]) { cursor: text !important; }
+
+.cursor-capa { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; display: none; }
+.cursor-propio .cursor-capa { display: block; }
+.cursor-capa > * { position: fixed; left: 0; top: 0; will-change: transform; }
+
+.cursor-estrella {
+    width: 26px; height: 28px; margin: -14px 0 0 -13px;
+    filter: drop-shadow(0 1px 1.5px rgba(14, 42, 59, .45));
+    transition: width .2s, height .2s, margin .2s, opacity .2s;
+}
+.cursor-aro {
+    width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%;
+    border: 1.5px solid var(--azul); opacity: .55;
+    transition: width .25s, height .25s, margin .25s, background-color .25s, border-color .25s, opacity .25s;
+}
+.cursor-estela {
+    width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%;
+    background: var(--amarillo); opacity: .45;
+}
+/* sobre enlaces y botones: el aro crece y se rellena un poco */
+.cursor-enlace .cursor-aro {
+    width: 64px; height: 64px; margin: -32px 0 0 -32px;
+    background: rgba(255, 209, 0, .16); border-color: var(--amarillo); opacity: 1;
+}
+.cursor-enlace .cursor-estrella { width: 32px; height: 34px; margin: -17px 0 0 -16px; }
+.cursor-pulsado .cursor-aro { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
+/* en cajas de texto, solo la barra de texto del sistema */
+.cursor-texto > *, .cursor-fuera > * { opacity: 0 !important; }
+
+/* ---------- 3. Transiciones entre páginas ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+}
+/* el menú se queda quieto entre páginas; el resto funde y sube un poco */
+.navbar-feria { view-transition-name: menu; }
+::view-transition-old(root) { animation: vt-salir .22s ease-in both; }
+::view-transition-new(root) { animation: vt-entrar .38s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes vt-salir { to { opacity: 0; transform: translateY(-12px); } }
+@keyframes vt-entrar { from { opacity: 0; transform: translateY(16px); } }
+
+/* alternativa sin View Transitions (transiciones.js) */
+.vt-alternativa body { transition: opacity .22s ease, transform .22s ease; }
+.vt-alternativa.vt-saliendo body { opacity: 0; transform: translateY(-8px); }
+
+/* ---------- 4. Tarjetas con inclinación y brillo ---------- */
+[data-tilt] { transform-style: preserve-3d; will-change: transform; }
+[data-tilt]::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(circle at var(--brillo-x, 50%) var(--brillo-y, 50%), rgba(255, 255, 255, .28), transparent 55%);
+    opacity: 0; transition: opacity .3s; mix-blend-mode: soft-light;
+}
+[data-tilt].tilt-activo::after { opacity: 1; }
+[data-tilt].tilt-activo { transition: transform .12s ease-out, box-shadow .2s; box-shadow: 0 22px 40px rgba(14, 42, 59, .28); }
+
+/* ---------- 5. Portada 3D ---------- */
+.portada-3d {
+    position: relative; isolation: isolate; overflow: hidden;
+    min-height: min(88vh, 860px); display: flex; align-items: flex-start;
+    padding: clamp(3rem, 8vh, 6rem) 0 0;
+    background: linear-gradient(180deg, var(--blanco-roto) 0%, #f3f6f8 55%, #e4eef4 100%);
+    border-bottom: 0;
+}
+.portada-3d .portada-composicion { position: relative; z-index: 2; display: block; width: 100%; }
+.portada-3d .portada-texto { max-width: 36rem; }
+.portada-3d .cabecera-etiqueta {
+    display: inline-flex; align-items: center; gap: .5rem;
+    font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta);
+}
+.portada-3d .cabecera-etiqueta::before {
+    content: ""; width: 1.6rem; height: 3px; background: var(--amarillo); border-radius: 2px;
+}
+.portada-3d h1 { color: var(--tinta); }
+.portada-3d h1 .portada-acento { color: var(--azul); }
+.portada-3d p { color: #3a4d5e; font-size: 1.15rem; }
+
+/* contenedor del canvas: ocupa toda la portada, detrás del texto */
+.escena-portada {
+    position: absolute; inset: 0; z-index: 0;
+    /* mientras carga: cielo claro y una franja de mar */
+    background: linear-gradient(180deg, transparent 0 66%, #9cc7d9 66%, #1f5faf 100%);
+}
+.escena-portada canvas { display: block; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity .8s ease; }
+.escena-portada.escena-lista { background: none; }
+.escena-portada.escena-lista canvas { opacity: 1; }
+/* sin WebGL o con «reducir movimiento»: imagen fija sacada de la propia escena */
+.escena-portada.escena-estatica {
+    background: url("../img/portada-estatica.webp") 72% 100% / cover no-repeat, var(--blanco-roto);
+}
+/* velo claro detrás del texto: asegura el contraste AA aunque el mar suba */
+.portada-3d::before {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(90deg, rgba(250, 250, 247, .92) 0%, rgba(250, 250, 247, .7) 32%, rgba(250, 250, 247, 0) 55%);
+}
+.portada-pista {
+    position: absolute; left: 50%; bottom: 1.25rem; z-index: 2; transform: translateX(-50%);
+    color: var(--tinta); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600;
+    text-shadow: 0 0 6px #fff, 0 0 2px #fff, 0 0 12px rgba(255, 255, 255, .9);
+}
+.portada-pista::after { content: ""; display: block; width: 2px; height: 28px; margin: .4rem auto 0; background: currentColor; box-shadow: 0 0 4px #fff; animation: pista 1.8s ease-in-out infinite; transform-origin: top; }
+@keyframes pista { 0%, 100% { transform: scaleY(.3); opacity: .4; } 50% { transform: scaleY(1); opacity: 1; } }
+
+@media (max-width: 767px) {
+    .portada-3d { min-height: 100svh; padding-top: 2.25rem; }
+    .portada-pista { display: none; }
+    .portada-3d::before { background: linear-gradient(180deg, rgba(250, 250, 247, .95) 0%, rgba(250, 250, 247, .8) 45%, rgba(250, 250, 247, 0) 62%); }
+    .escena-portada.escena-estatica { background-image: url("../img/portada-estatica-movil.webp"); background-position: 50% 100%; }
+}
+
+/* ---------- 6. Pabellón 3D de Centros (js/pabellon.js) ---------- */
+.pabellon-lienzo { position: relative; }
+.pabellon-lienzo canvas { display: block; width: 100%; touch-action: none; }
+/* nombre del stand señalado: HTML encima del canvas */
+.pabellon-etiqueta {
+    position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none;
+    display: grid; gap: .1rem; max-width: 16rem; padding: .45rem .75rem .5rem;
+    background: var(--tinta, #0e2a3b); color: #fff; border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(14, 42, 59, .3); text-align: center; white-space: nowrap;
+}
+.pabellon-etiqueta::after {
+    content: ""; position: absolute; left: 50%; bottom: -6px; width: 12px; height: 12px;
+    margin-left: -6px; background: inherit; transform: rotate(45deg);
+}
+.pabellon-etiqueta strong { font: 700 1rem/1.2 Outfit, system-ui, sans-serif; overflow: hidden; text-overflow: ellipsis; }
+.pabellon-etiqueta span { font-size: .78rem; color: #ffe680; }
+/* con el teclado la etiqueta hace de foco visible */
+.pabellon-etiqueta.con-foco { outline: 3px solid var(--amarillo, #ffd100); outline-offset: 3px; }
+.pabellon-controles {
+    position: absolute; right: .75rem; top: .75rem; z-index: 2;
+    display: flex; gap: .35rem; padding: .3rem; border-radius: 12px;
+    background: rgba(250, 250, 247, .88); box-shadow: 0 4px 14px rgba(14, 42, 59, .15);
+}
+.pabellon-controles button {
+    width: 2.25rem; height: 2.25rem; border: 1px solid #b9c9cf; border-radius: 8px;
+    background: #fff; color: var(--tinta, #0e2a3b); font-size: 1.1rem; line-height: 1; font-weight: 700;
+}
+.pabellon-controles button:hover { background: #fff6c7; border-color: var(--amarillo, #ffd100); }
+.pabellon-controles button:focus-visible { outline: 3px solid var(--azul, #1f5faf); outline-offset: 2px; }
+.pabellon-ayuda { margin: 0; padding: .55rem 1rem .65rem; font-size: .85rem; color: #3a4d5e; background: #f3f7f8; }
+/* enlaces para Tab: invisibles, pero el stand se resalta y aparece su etiqueta */
+.pabellon-stands {
+    position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; list-style: none;
+}
+
+/* ---------- 7. Menos movimiento ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .cursor-capa { display: none !important; }
+    .portada-pista::after { animation: none; }
+    [data-tilt] { transform: none !important; }
+}
+
+/* El pabellón enmarca la portada desde el primer fotograma, también con la escena 3D. */
+.portada-3d {
+    background: linear-gradient(90deg, #f8f6ee 0 36%, rgba(248,246,238,.93) 46%, transparent 79%),
+        url("../img/feria-pabellon.webp") right center / auto 100% no-repeat, #f8f6ee;
+}
+.escena-portada, .escena-portada.escena-estatica { background: none; }
+.portada-pista { left: auto; right: 2rem; transform: none; }
+@media (max-width: 767px) {
+    .portada-3d {
+        background: linear-gradient(180deg, #f8f6ee 0 45%, rgba(248,246,238,.9) 63%, transparent 96%),
+            url("../img/feria-pabellon.webp") center bottom / auto 60% no-repeat, #f8f6ee;
+    }
+}

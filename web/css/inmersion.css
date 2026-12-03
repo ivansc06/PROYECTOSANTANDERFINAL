@@ -1,0 +1,268 @@
+/* inmersion.css · el mundo del robot guía (agente [ROBOT], 03/12/2026)
+   1. Logo: estrella de la constelación con brújula, sin contenedor (header.php)
+   2. Título de página con el colegio La Salle Santo Ángel detrás (titulo-pagina.php)
+   3. Robot mascota con el menú de páginas (robot-guia.php → robot_mascota(), js/robot-mascota.js)
+   4. Inmersión: cuando el robot aparece, <body class="inmersion"> pasa la web a azul noche con amarillo
+   5. Móvil · 6. Reducir movimiento
+   Paleta Cantábrico: tinta #0e2a3b · azul #1f5faf · amarillo #ffd100 (coral solo en el botón principal).
+   Solo se anima transform y opacity (y el color de fondo/texto en la inmersión, una vez y en 900 ms). */
+
+:root {
+    --inm-duracion: 900ms;
+    --inm-noche: #0b2236;          /* azul noche de la inmersión */
+    --inm-texto: #dce8f4;          /* texto claro sobre la noche (≥ 12:1) */
+}
+
+/* ---------- 1. Logo ---------- */
+.navbar-feria .navbar-brand { display: inline-flex; align-items: center; }
+.marca-estrella {
+    --logo-linea: #1f5faf; --logo-relleno: rgba(255, 209, 0, .16); --logo-sur: #0e2a3b;
+    flex: none; width: 40px; height: 40px; overflow: visible;
+}
+.marca-estrella .me-anillo { fill: none; stroke: var(--logo-linea); stroke-width: 2.6; opacity: .7; }
+.marca-estrella .me-marcas { fill: none; stroke: var(--logo-linea); stroke-width: 3.4; stroke-linecap: round; }
+.marca-estrella .me-estrella { fill: var(--logo-relleno); stroke: var(--logo-linea); stroke-width: 4.4; stroke-linejoin: round; }
+.marca-estrella .me-aguja-s { fill: var(--logo-sur); }
+.marca-estrella .me-aguja-n { fill: #ffd100; stroke: #0e2a3b; stroke-width: 1.6; stroke-linejoin: round; }
+.marca-estrella .me-eje { fill: #fff; stroke: #0e2a3b; stroke-width: 1.6; }
+.marca-estrella .me-nodo { fill: #ffd100; stroke: #0e2a3b; stroke-width: 1.8; }
+.marca-estrella .me-nodo-coral { fill: #ff6b4a; }
+.marca-estrella .me-anillo, .marca-estrella .me-marcas, .marca-estrella .me-estrella, .marca-estrella .me-aguja-s {
+    transition: stroke var(--inm-duracion) ease, fill var(--inm-duracion) ease;
+}
+/* la aguja busca el norte despacio; al pasar el ratón por la marca, gira rápido y vuelve */
+.marca-estrella .me-aguja-n, .marca-estrella .me-aguja-s { transform-box: view-box; transform-origin: 50px 52px; }
+@keyframes me-busca { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes me-gira { to { transform: rotate(360deg); } }
+.marca-estrella .me-aguja-n, .marca-estrella .me-aguja-s { animation: me-busca 6s ease-in-out infinite; }
+.navbar-brand:hover .marca-estrella .me-aguja-n,
+.navbar-brand:hover .marca-estrella .me-aguja-s { animation: me-gira 700ms cubic-bezier(.22, 1, .36, 1) 1; }
+
+/* ---------- 2. Título con el colegio detrás ---------- */
+.titulo-inmersion {
+    --tc-muro: rgba(31, 95, 175, .06);  --tc-cornisa: rgba(31, 95, 175, .26); --tc-pilar: rgba(31, 95, 175, .08);
+    --tc-ventana: rgba(31, 95, 175, .11); --tc-luz: rgba(31, 95, 175, .11);  --tc-bajo: rgba(14, 42, 59, .09);
+    --tc-cristal: rgba(31, 95, 175, .14); --tc-puerta: rgba(14, 42, 59, .16); --tc-estrella: rgba(255, 209, 0, .9);
+    --tc-rotulo-fondo: rgba(255, 255, 255, .55); --tc-rotulo: rgba(31, 95, 175, .45); --tc-arbol: rgba(18, 140, 128, .18);
+    --tc-suelo: rgba(31, 95, 175, .35);
+    position: relative; isolation: isolate; padding: 1.4rem 0 .5rem; margin-bottom: .25rem;
+    overflow-x: clip; overflow-y: visible; /* el edificio se corta a lo ancho; el robot asoma por arriba */
+    container-type: inline-size;           /* 100cqw = ancho visible del título (para colocar el robot) */
+}
+.ti-escena {
+    position: absolute; z-index: -1; left: -.5rem; bottom: 0; height: 100%; aspect-ratio: 5 / 1; pointer-events: none;
+}
+.ti-colegio { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.ti-colegio .tc-muro { fill: var(--tc-muro); }
+.ti-colegio .tc-cornisa { fill: var(--tc-cornisa); }
+.ti-colegio .tc-pilar { fill: var(--tc-pilar); }
+.ti-colegio .tc-ventana { fill: var(--tc-ventana); }
+.ti-colegio .tc-luz { fill: var(--tc-luz); }
+.ti-colegio .tc-bajo { fill: var(--tc-bajo); }
+.ti-colegio .tc-cristal { fill: var(--tc-cristal); }
+.ti-colegio .tc-puerta { fill: var(--tc-puerta); }
+.ti-colegio .tc-estrella { fill: var(--tc-estrella); }
+.ti-colegio .tc-rotulo-fondo { fill: var(--tc-rotulo-fondo); }
+.ti-colegio .tc-rotulo { fill: var(--tc-rotulo); }
+.ti-colegio .tc-arbol { fill: var(--tc-arbol); }
+.ti-colegio .tc-suelo { fill: none; stroke: var(--tc-suelo); stroke-width: 1.5; }
+.ti-colegio * { transition: fill var(--inm-duracion) ease, stroke var(--inm-duracion) ease; }
+
+/* el título, más amarillo: la palabra clave lleva una franja amarilla ancha (tinta sobre amarillo, 11:1) */
+.titulo-inmersion .titulo-pagina { position: relative; color: var(--tinta); transition: color var(--inm-duracion) ease; }
+.titulo-inmersion .titulo-pagina em { color: var(--tinta); }
+.titulo-inmersion .titulo-pagina em::after { height: .4em; bottom: .04em; }
+.titulo-inmersion .titulo-pagina:not(:has(em)) {
+    text-decoration: underline; text-decoration-color: var(--amarillo); text-decoration-thickness: .16em;
+    text-underline-offset: .1em; text-decoration-skip-ink: none;
+}
+.titulo-inmersion .titulo-pagina em { transition: color var(--inm-duracion) ease; }
+
+/* el robot se asoma por el tejado del colegio (no se puede pulsar: es la entrada) */
+.ti-robot {
+    position: absolute; left: min(62%, calc(100cqw - 4.5rem)); bottom: 95.4%; /* tejado: 4,4 % de la altura del dibujo */
+    width: 52px; height: 40px; overflow: hidden; pointer-events: none;
+    transition: opacity 300ms ease, transform 300ms ease;
+}
+.ti-robot .robot-guia-dibujo {
+    position: absolute; left: 0; top: 0; width: 52px; height: 68px;
+    transform: translateY(42px); transform-origin: 50% 100%;
+    animation: ti-asoma 800ms cubic-bezier(.22, 1, .36, 1) 450ms forwards, ti-mira 2800ms ease-in-out 1300ms infinite alternate;
+}
+.ti-robot-fuera { opacity: 0; transform: translateY(-14px); }
+@keyframes ti-asoma { from { transform: translateY(42px); } to { transform: translateY(0); } }
+@keyframes ti-mira { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(2px) rotate(6deg); } }
+/* en el tejado el robot va sin sombra ni llama (está escondido) */
+.ti-robot .rg-sombra, .ti-robot .rg-llama { display: none; }
+
+/* ---------- 3. Robot mascota ---------- */
+/* escritorio: a la derecha, encima del botón «¿Te ayudo?» (abajo a la izquierda están los mandos del programa) */
+.robot-mascota {
+    position: fixed; right: 1rem; bottom: 4.9rem; z-index: 1035;
+    display: flex; flex-direction: column; align-items: flex-end; gap: .6rem;
+    pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(16px) scale(.9); transform-origin: bottom right;
+    transition: opacity 450ms var(--reel-curva), transform 450ms var(--reel-curva), visibility 0s linear 450ms;
+}
+.robot-mascota[hidden] { display: none; }
+.robot-mascota.rm-visible { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.robot-mascota.rm-visible .rm-boton, .robot-mascota .rm-menu { pointer-events: auto; }
+
+/* sin título de inmersión: asoma por la esquina de arriba, junto al menú (sin poder pulsarse) */
+.robot-mascota.rm-asoma {
+    top: var(--rm-arriba, 80px); bottom: auto; left: auto; right: -18px;
+    opacity: 1; visibility: visible; transform: none; transition: none;
+}
+.rm-asoma .rm-robot { animation: rm-asoma 800ms var(--reel-curva) 450ms both; }
+.rm-asoma .rm-bocadillo { display: none; }
+@keyframes rm-asoma { from { transform: translateX(90px) rotate(-30deg); } to { transform: translateX(0) rotate(-24deg); } }
+
+.rm-boton {
+    position: relative; display: flex; align-items: center; gap: .55rem; padding: 0; margin: 0;
+    border: 0; background: none; color: inherit; cursor: pointer; border-radius: 22px; text-align: left;
+}
+.rm-boton:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 4px; }
+.rm-robot {
+    order: 2; display: grid; place-items: center; width: 74px; height: 88px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 209, 0, .38), rgba(255, 209, 0, 0));
+    transform-origin: 50% 85%; transition: transform var(--reel-hover) var(--reel-rebote);
+}
+.rm-robot .rm-dibujo { width: 58px; height: 76px; }
+.rm-boton:hover .rm-robot { transform: translateY(-4px) scale(1.06); }
+.rm-abierto .rm-robot, .rm-abierto .rm-boton:hover .rm-robot { transform: scale(1.3); }
+/* portada: el robot crece al deslizar */
+.robot-mascota[data-modo="portada"] .rm-robot { width: 100px; height: 118px; }
+.robot-mascota[data-modo="portada"] .rm-dibujo { width: 82px; height: 107px; }
+
+/* bocadillo: saluda al aparecer y vuelve al pasar el ratón o con el foco */
+.rm-bocadillo {
+    order: 1; position: relative; white-space: nowrap; max-width: min(22rem, calc(100vw - 7rem)); padding: .5rem .85rem; border-radius: 14px;
+    background: #fff; color: var(--tinta); font: 700 .98rem/1.25 "Outfit", "Segoe UI", sans-serif;
+    box-shadow: 0 6px 18px rgba(14, 42, 59, .2), inset 0 0 0 2px var(--tinta);
+    opacity: 0; transform: translateX(8px) scale(.92); transform-origin: 100% 50%;
+    transition: opacity 250ms ease, transform 250ms var(--reel-curva); pointer-events: none;
+}
+.rm-bocadillo::before {
+    content: ""; position: absolute; right: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+    background: #fff; border-right: 2px solid var(--tinta); border-top: 2px solid var(--tinta); transform: rotate(45deg);
+}
+.rm-habla .rm-bocadillo, .rm-boton:hover .rm-bocadillo, .rm-boton:focus-visible .rm-bocadillo { opacity: 1; transform: none; }
+.rm-abierto .rm-bocadillo { opacity: 0 !important; }
+/* saludo al aparecer (otra animación distinta de la de carga, para que se repita) */
+@keyframes rm-saludo { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-38deg); } }
+.rm-saluda .rg-brazo-saluda { animation: rm-saludo 600ms ease-in-out 3; }
+
+/* menú de páginas: rápido (200 ms), encima del robot */
+.rm-menu {
+    min-width: 13.5rem; padding: .8rem; border-radius: 18px;
+    background: #0e2a3b; color: #fff; transform-origin: 88% 100%;
+    box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .55), inset 0 0 0 2px rgba(255, 209, 0, .6);
+    animation: rm-menu-entra 200ms var(--reel-curva);
+}
+.rm-menu[hidden] { display: none; }
+@keyframes rm-menu-entra { from { opacity: 0; transform: translateY(10px) scale(.92); } }
+.rm-menu-titulo {
+    margin: 0 0 .45rem .4rem; font: 800 .78rem/1.2 "Inter", "Segoe UI", sans-serif;
+    letter-spacing: .09em; text-transform: uppercase; color: var(--amarillo);
+}
+.rm-menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
+.rm-menu a {
+    display: flex; align-items: center; gap: .6rem; padding: .55rem .75rem; border-radius: 10px;
+    color: #fff; font-weight: 700; text-decoration: none; transition: background-color 150ms ease, transform 150ms ease;
+}
+.rm-menu a::before { content: ""; flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: #8fb8e6; }
+.rm-menu a:hover, .rm-menu a:focus-visible {
+    background: rgba(255, 209, 0, .14); color: var(--amarillo); outline: none; box-shadow: inset 0 0 0 2px var(--amarillo); transform: translateX(3px);
+}
+.rm-menu a[aria-current="page"] { color: var(--amarillo); }
+.rm-menu a[aria-current="page"]::before { background: var(--amarillo); }
+
+/* el robot de la portada también abre el menú */
+.robot-portada.rm-pulsable, .robot-portada.rm-pulsable .robot-guia-dibujo { pointer-events: auto; cursor: pointer; }
+
+/* sobre la noche (inmersión) o en la portada, brazos y antena claros, como en el programa */
+.inmersion .robot-mascota .rg-brazo, .inmersion .robot-mascota .rg-antena,
+.inmersion .ti-robot .rg-brazo, .inmersion .ti-robot .rg-antena { stroke: #e8f6ff; }
+.inmersion .robot-mascota .rg-sombra { fill: #000; opacity: .35; }
+
+/* ---------- 4. Inmersión: la web entra en el mundo del robot ---------- */
+/* fondo: la misma foto de fondos.css, con un velo azul noche, estrellas y un brillo amarillo arriba */
+body[class*="fondo-"]::after { transition: background-color var(--inm-duracion) ease; }
+body.inmersion[class*="fondo-"] {
+    --fondo-velo: rgba(9, 27, 43, .9);
+    --fondo-cima: rgba(255, 209, 0, .07);
+    --fondo-gris: .5;
+}
+body.inmersion[class*="fondo-"]::after {
+    background-image:
+        radial-gradient(1.4px 1.4px at 22px 34px, rgba(255, 255, 255, .85) 60%, rgba(255, 255, 255, 0)),
+        radial-gradient(1px 1px at 141px 92px, rgba(255, 255, 255, .55) 60%, rgba(255, 255, 255, 0)),
+        radial-gradient(1.7px 1.7px at 203px 181px, rgba(255, 226, 120, .9) 60%, rgba(255, 226, 120, 0)),
+        radial-gradient(1px 1px at 77px 212px, rgba(255, 255, 255, .5) 60%, rgba(255, 255, 255, 0)),
+        radial-gradient(1.2px 1.2px at 310px 58px, rgba(255, 255, 255, .7) 60%, rgba(255, 255, 255, 0)),
+        radial-gradient(1.5px 1.5px at 260px 300px, rgba(143, 184, 230, .8) 60%, rgba(143, 184, 230, 0)),
+        linear-gradient(180deg, var(--fondo-cima), transparent 520px);
+    background-size: 240px 240px, 240px 240px, 240px 240px, 240px 240px, 370px 370px, 370px 370px, 100% 100%;
+}
+
+/* menú de arriba en azul noche */
+.navbar-feria { transition: background-color var(--inm-duracion) ease, border-color var(--inm-duracion) ease; }
+.navbar-feria .navbar-brand, .navbar-feria .nav-link { transition: color var(--inm-duracion) ease, background-color 150ms ease; }
+.inmersion .navbar-feria { background-color: var(--inm-noche); border-bottom-color: rgba(255, 209, 0, .3); }
+.inmersion .navbar-feria .navbar-brand { color: #fff; }
+.inmersion .navbar-feria .nav-link { color: var(--inm-texto); }
+.inmersion .navbar-feria .nav-link:hover,
+.inmersion .navbar-feria .nav-link.active { background-color: #163a5c; color: var(--amarillo); }
+.inmersion .navbar-feria .navbar-toggler-icon { filter: invert(1) brightness(1.4); }
+.inmersion .marca-estrella { --logo-linea: #8fb8e6; --logo-relleno: rgba(31, 95, 175, .45); --logo-sur: #e8f1fa; }
+
+/* título: letras amarillas, palabra clave en blanco y el colegio de noche con ventanas encendidas */
+.inmersion .titulo-inmersion {
+    --tc-muro: rgba(31, 95, 175, .3);  --tc-cornisa: rgba(143, 184, 230, .5); --tc-pilar: rgba(143, 184, 230, .14);
+    --tc-ventana: rgba(5, 18, 30, .55); --tc-luz: rgba(255, 209, 0, .28);   --tc-bajo: rgba(31, 95, 175, .42);
+    --tc-cristal: rgba(255, 209, 0, .16); --tc-puerta: rgba(5, 18, 30, .6);  --tc-estrella: #ffd100;
+    --tc-rotulo-fondo: rgba(5, 18, 30, .5); --tc-rotulo: rgba(232, 241, 250, .55); --tc-arbol: rgba(18, 181, 165, .3);
+    --tc-suelo: rgba(255, 209, 0, .5);
+}
+.inmersion .titulo-inmersion .titulo-pagina { color: var(--amarillo); text-shadow: 0 2px 0 rgba(5, 18, 30, .55); }
+.inmersion .titulo-inmersion .titulo-pagina em { color: #fff; }
+.inmersion .titulo-inmersion .titulo-pagina em::after { background: rgba(255, 209, 0, .32); }
+.inmersion .titulo-inmersion .titulo-pagina:not(:has(em)) { text-decoration-color: rgba(255, 255, 255, .55); }
+
+/* texto que va directamente sobre el fondo (el de las tarjetas no se toca: siguen blancas y con su color).
+   Lista sacada midiendo todas las páginas con la inmersión puesta (peor caso de fondo #24394a):
+   texto claro ≥ 9:1, enlaces azul claro ≥ 7:1, títulos amarillos ≥ 8:1 */
+.pagina-robot main :is(.reel-sub, .subtitulo-seccion, .titular-reel, .titular-reel em, .pm-intro, .pm-ayuda, .pm-leyenda li,
+    .pm-enlace, .pm-lista-titulo, .mc-filtros label, .resultados, .red-educativa > label, .red-educativa > p,
+    .directorio-buscar label, .volver, .vinetas-contador, .pagina-concursos .video-texto p, .pagina-concursos .video-texto h3, .pagina-concursos .video-texto a, .col-lg-5 > h2, .col-lg-5 dt, .col-lg-5 dd, .col-lg-5 dd a) {
+    transition: color var(--inm-duracion) ease;
+}
+.inmersion main :is(.reel-sub, .subtitulo-seccion, .pm-intro, .pm-ayuda, .pm-leyenda li, .mc-filtros label, .resultados,
+    .red-educativa > label, .red-educativa > p, .directorio-buscar label, .vinetas-contador, .pagina-concursos .video-texto p, .pagina-concursos .video-texto h3, .col-lg-5 dt, .col-lg-5 dd) { color: var(--inm-texto); }
+.inmersion main :is(.pm-enlace, .reel-sub a, .volver, .pagina-concursos .video-texto a, .col-lg-5 dd a) { color: #a9cdf5; }
+.inmersion main :is(.pm-enlace, .reel-sub a, .volver, .pagina-concursos .video-texto a, .col-lg-5 dd a):hover { color: var(--amarillo); }
+.inmersion main :is(.titular-reel, .pm-lista-titulo, .col-lg-5 > h2, .vinetas-contador b) { color: var(--amarillo); }
+.inmersion main .titular-reel em { color: #fff; }
+.inmersion main .titular-reel em::after { background: rgba(255, 209, 0, .32); }
+
+/* ---------- 5. Móvil ---------- */
+@media (max-width: 768px) {
+    /* el asistente «¿Te ayudo?» pasa abajo a la izquierda: el robot baja a la esquina derecha */
+    .robot-mascota { right: .75rem; bottom: .75rem; }
+    .rm-robot { width: 62px; height: 74px; }
+    .rm-robot .rm-dibujo { width: 48px; height: 63px; }
+    .rm-bocadillo { white-space: normal; font-size: .95rem; }
+    .robot-mascota[data-modo="portada"] .rm-robot { width: 78px; height: 92px; }
+    .robot-mascota[data-modo="portada"] .rm-dibujo { width: 62px; height: 81px; }
+    .rm-menu { min-width: 12.5rem; }
+}
+
+/* ---------- 6. Reducir movimiento: mismo resultado, sin desplazamientos ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .marca-estrella *, .ti-colegio *, .titulo-inmersion .titulo-pagina, .titulo-inmersion .titulo-pagina em,
+    .navbar-feria, .navbar-feria .navbar-brand, .navbar-feria .nav-link,
+    .robot-mascota, .robot-mascota *, .ti-robot, .ti-robot *, .rm-menu,
+    body[class*="fondo-"]::after, .pagina-robot main * { animation: none !important; transition: none !important; }
+    .ti-robot .robot-guia-dibujo { transform: none; }
+    .robot-mascota { transform: none; }
+    .rm-asoma .rm-robot { transform: rotate(-24deg); }
+}

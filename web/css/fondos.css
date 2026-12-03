@@ -1,0 +1,118 @@
+/* fondos.css · Business Match Cantábrico
+   Familia de fondos con las fotos de la feria (img/fondos/*.webp) tonadas con la paleta.
+   header.php pone en <body> las clases «fondo-<foto> fondo-<tono>» (variable $fondoPagina; por defecto según la página).
+   FOTO:  fondo-portada · fondo-fachada · fondo-noche · fondo-aula · fondo-pabellon
+   TONO:  fondo-clara (blanco roto) · fondo-azul (azul claro)
+   Paleta: azul #1f5faf / tinta #0e2a3b / blanco #fafaf7; amarillo #ffd100 solo de acento. */
+
+/* ---------- 1. Fondo fijo de todas las páginas ----------
+   Un solo tratamiento para todas, el de centros.php (la fachada clara que gustó a Diego):
+   foto en casi gris + desenfoque suave + velo blanco roto al 62 % + toque azul arriba.
+   Cambia la foto de cada página, nunca el tratamiento: se ajusta aquí, en las 4 variables. */
+body[class*="fondo-"] {
+    --fondo-gris: .25;                                /* grayscale de la foto */
+    --fondo-blur: 2px;                                /* desenfoque de la foto */
+    --fondo-velo: rgba(250, 250, 247, .62);           /* velo blanco roto */
+    --fondo-cima: rgba(120, 170, 225, .14);           /* tono azul de los primeros 420 px */
+    --foto: url("../img/fondos/aula-1280.webp");
+    background-color: var(--blanco-roto);
+}
+body.fondo-portada, body.fondo-fachada { --foto: url("../img/fondos/fachada-1280.webp"); }
+body.fondo-noche    { --foto: url("../img/fondos/noche-1280.webp"); }
+body.fondo-aula     { --foto: url("../img/fondos/aula-1280.webp"); }
+body.fondo-pabellon { --foto: url("../img/fondos/pabellon-1280.webp"); }
+body.fondo-feria    { --foto: url("../img/fondos/feria-1280.webp"); }
+body.fondo-nave     { --foto: url("../img/fondos/nave-1280.webp"); }
+/* fondo-clara y fondo-azul se conservan como nombres, pero ya no cambian el velo: todas las páginas se ven igual de decoloradas */
+
+body[class*="fondo-"]::before,
+body[class*="fondo-"]::after {
+    content: ""; position: fixed; left: 0; right: 0; top: -5%; bottom: -5%;
+    z-index: -1; pointer-events: none;
+}
+body[class*="fondo-"]::before {
+    background: var(--foto) center / cover no-repeat;
+    filter: grayscale(var(--fondo-gris)) blur(var(--fondo-blur));
+}
+body[class*="fondo-"]::after {
+    background: linear-gradient(180deg, var(--fondo-cima), transparent 420px), var(--fondo-velo);
+}
+@media (max-width: 767px) {
+    body[class*="fondo-"] { --foto: url("../img/fondos/aula-640.webp"); }
+    body.fondo-portada, body.fondo-fachada { --foto: url("../img/fondos/fachada-640.webp"); }
+    body.fondo-noche    { --foto: url("../img/fondos/noche-640.webp"); }
+    body.fondo-aula     { --foto: url("../img/fondos/aula-640.webp"); }
+    body.fondo-pabellon { --foto: url("../img/fondos/pabellon-640.webp"); }
+    body.fondo-feria    { --foto: url("../img/fondos/feria-640.webp"); }
+    body.fondo-nave     { --foto: url("../img/fondos/nave-640.webp"); }
+}
+
+/* las franjas y cabeceras que eran sólidas dejan ver el fondo (las tarjetas siguen blancas) */
+body[class*="fondo-"] main > .seccion,
+body[class*="fondo-"] main > .seccion.pagina-empresas,
+body[class*="fondo-"] main > .seccion.pagina-concursos,
+body[class*="fondo-"] .pagina-centros,
+body[class*="fondo-"] .pagina-empresas,
+body[class*="fondo-"] .pagina-concursos { background: transparent; }
+body[class*="fondo-"] .seccion-gris { background-color: rgba(242, 244, 247, .55); }
+body[class*="fondo-"] .cabecera:not(.portada-3d) { background: transparent; }
+body[class*="fondo-"] .recorrido-feria { background: rgba(232, 239, 235, .55); }
+/* Creadores (solo en inicio, dentro del pie): sobre la foto, sin banda sólida */
+body[class*="fondo-"] .creadores { background: transparent; }
+/* el pie sigue azul oscuro, pero con la misma foto debajo para que no sea una banda plana */
+body[class*="fondo-"] .pie {
+    background: linear-gradient(rgba(11, 34, 54, .9), rgba(11, 34, 54, .9)), var(--foto) center / cover no-repeat;
+}
+
+/* parallax ligero: la foto sube despacio con el scroll (solo con animaciones por scroll y sin reduced-motion) */
+@keyframes fondo-parallax { from { transform: translateY(2.5%); } to { transform: translateY(-2.5%); } }
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+        body[class*="fondo-"]::before { animation: fondo-parallax linear both; animation-timeline: scroll(root); }
+    }
+}
+
+/* ---------- 2. Portada: fachada de Santo Ángel en duotono azul ---------- */
+body.fondo-portada .portada-3d {
+    background: #0b2236; color: #fff;
+}
+/* capa 1 (al fondo): la foto, ya en duotono azul; capa 2: degradado que asegura el texto; capa 3: escena 3D */
+body.fondo-portada .portada-3d::after {
+    content: ""; position: absolute; left: 0; right: 0; top: -6%; bottom: -6%; z-index: -2; pointer-events: none;
+    background: url("../img/fondos/portada-azul-1440.webp") 50% 45% / cover no-repeat;
+}
+body.fondo-portada .portada-3d::before {
+    z-index: -1;
+    background:
+        linear-gradient(90deg, rgba(8, 29, 48, .93) 0%, rgba(11, 34, 54, .70) 36%, rgba(31, 95, 175, .30) 72%, rgba(31, 95, 175, .12) 100%),
+        linear-gradient(180deg, rgba(8, 29, 48, 0) 62%, rgba(8, 29, 48, .5) 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+        body.fondo-portada .portada-3d::after {
+            animation: fondo-parallax-portada linear both; animation-timeline: scroll(root); animation-range: 0 100vh;
+        }
+    }
+}
+@keyframes fondo-parallax-portada { from { transform: translateY(0); } to { transform: translateY(7%); } }
+
+@media (max-width: 767px) {
+    body.fondo-portada .portada-3d::after { background-image: url("../img/fondos/portada-azul-800.webp"); background-position: 62% 50%; }
+    body.fondo-portada .portada-3d::before {
+        background:
+            linear-gradient(180deg, rgba(8, 29, 48, .94) 0%, rgba(11, 34, 54, .82) 50%, rgba(31, 95, 175, .25) 100%);
+    }
+}
+
+/* texto de la portada en blanco (contraste con el azul oscuro ≥ 7:1) */
+body.fondo-portada .portada-3d h1 { color: #fff; }
+body.fondo-portada .portada-3d h1 .portada-acento { color: #ffd100; }
+body.fondo-portada .portada-3d p { color: #e4edf6; }
+body.fondo-portada .portada-3d .cabecera-etiqueta { color: #fff; }
+body.fondo-portada .portada-3d .cabecera p.portada-subtitulo,
+body.fondo-portada .portada-3d p.portada-subtitulo { color: #ffd100; }
+body.fondo-portada .portada-3d .portada-pista { color: #fff; text-shadow: 0 1px 6px rgba(8, 29, 48, .8); }
+body.fondo-portada .portada-3d .portada-pista::after { box-shadow: none; }
+
+/* ---------- 3. Logo de la marca ---------- */
+.navbar-feria .marca-constelacion { display: inline-block; vertical-align: middle; }

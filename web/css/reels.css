@@ -1,0 +1,242 @@
+/* reels.css · reglas de docs/ESTRATEGIAS_VISUALES.md (estrategias de los reels virales)
+   Va la última (header.php). Duraciones de referencia (R12 y checklist):
+   entradas 450-700 ms · hover 150-250 ms · zoom 800-1200 ms · derivas 8-14 s · cascada 60 ms.
+   Solo se animan transform/translate/scale y opacity. Los loops llevan data-reel-loop y se pausan
+   fuera de pantalla (js/reels.js). Con «reducir movimiento» no se mueve nada (al final del archivo).
+   Paleta: azul #1f5faf · tinta #0e2a3b · turquesa #12b5a5 · coral #ff6b4a (solo botón principal) · amarillo #ffd100. */
+
+:root {
+    --reel-curva: cubic-bezier(.22, 1, .36, 1);      /* entradas (R1) */
+    --reel-rebote: cubic-bezier(.34, 1.56, .64, 1);  /* hover con rebote (R7) */
+    --reel-entrada: 700ms;
+    --reel-hover: 220ms;
+    --reel-deriva: 12000ms;
+}
+
+/* ---------- 1. Animaciones comunes ---------- */
+@keyframes reel-entra { from { opacity: 0; transform: translateY(24px) scale(.96); } }
+/* para piezas que ya llevan transform propio (puestos, tarjetas con tilt): usa la propiedad «translate» */
+@keyframes reel-sube { from { opacity: 0; translate: 0 30px; } }
+@keyframes reel-deriva { from { transform: translate3d(-1.2%, 0, 0) scale(1.04); } to { transform: translate3d(1.2%, -1%, 0) scale(1.07); } }
+@keyframes reel-flota { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-8px) rotate(2deg); } }
+@keyframes reel-saludo { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-35deg); } }
+@keyframes reel-bocadillo { from { opacity: 0; transform: translateX(-8px) scale(.92); } }
+@keyframes reel-subraya { from { transform: scaleX(0); } }
+@keyframes reel-parpadeo { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes reel-llama { from { transform: scaleY(.65); } to { transform: scaleY(1.15); } }
+
+/* pausa fuera de pantalla o con la pestaña oculta (js/reels.js) */
+.reel-pausa, .reel-pausa *, .reel-oculta [data-reel-loop], .reel-oculta [data-reel-loop] * { animation-play-state: paused !important; }
+
+/* ---------- 2. Titulares cortos con una palabra destacada (R2) ---------- */
+h1.titular-reel, h2.titular-reel {
+    font-family: "Outfit", "Segoe UI", Arial, sans-serif; font-weight: 800;
+    font-size: clamp(2.75rem, 6.2vw, 5.25rem); line-height: .98; letter-spacing: -.045em;
+    color: var(--tinta); text-align: left; max-width: 16ch; margin: 0 0 1rem;
+}
+.titular-reel em {
+    position: relative; display: inline-block; font-style: normal; color: var(--azul);
+    font-size: 1.08em; isolation: isolate;
+}
+/* el acento amarillo de la pantalla: una barra que se dibuja debajo de la palabra clave */
+.titular-reel em::after {
+    content: ""; position: absolute; left: -.04em; right: -.04em; bottom: .06em; height: .2em; z-index: -1;
+    background: var(--amarillo); border-radius: .08em; transform-origin: 0 50%;
+    animation: reel-subraya 600ms var(--reel-curva) 450ms both;
+}
+/* subtítulo de una línea, grande y sin párrafos */
+.reel-sub { font-size: clamp(1.05rem, 1.6vw, 1.3rem); color: #33485a; max-width: 40rem; margin: 0 0 1.75rem; }
+.pagina-centros .titular-reel, .pagina-centros .reel-sub { text-align: left; margin-left: 0; }
+
+/* cabecera de las páginas interiores: titular y robot, con ritmo de entrada */
+.reel-cabecera { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem 2rem; margin-bottom: .5rem; }
+.reel-cabecera > :first-child { flex: 1 1 22rem; }
+.reel-cabecera .titular-reel,
+.reel-cabecera .reel-sub { animation: reel-entra var(--reel-entrada) var(--reel-curva) both; }
+.reel-cabecera .reel-sub { animation-delay: 120ms; }
+.reel-cabecera .robot-guia { margin: 0 0 1.75rem; }
+
+/* ---------- 3. Robot guía (R11): mismo dibujo y gesto en todas las páginas ---------- */
+.robot-guia { display: inline-flex; align-items: center; gap: .65rem; pointer-events: none; }
+.robot-guia-dibujo { flex: none; width: 52px; height: 68px; overflow: visible; animation: reel-flota 2400ms ease-in-out infinite alternate; }
+.rg-sombra { fill: #0e2a3b; opacity: .2; }
+.rg-llama { fill: #ffd100; transform-box: fill-box; transform-origin: 50% 0; animation: reel-llama 180ms ease-in-out infinite alternate; }
+.rg-brazo { fill: none; stroke: #0e2a3b; stroke-width: 3.2; stroke-linecap: round; }
+.rg-brazo-saluda { transform-box: fill-box; transform-origin: 0 100%; animation: reel-saludo 900ms ease-in-out 1000ms 2; }
+.rg-torso { fill: #1f5faf; stroke: #0e2a3b; stroke-width: 2; }
+.rg-nucleo { fill: #ffd100; }
+.rg-antena { stroke: #0e2a3b; stroke-width: 2.5; stroke-linecap: round; }
+.rg-luz { fill: #12b5a5; }
+.rg-oreja { fill: #12b5a5; stroke: #0e2a3b; stroke-width: 1.5; }
+.rg-cabeza { fill: #e8f6ff; stroke: #0e2a3b; stroke-width: 2; }
+.rg-visor { fill: #0e2a3b; }
+.rg-ojos { fill: #5fe8da; transform-box: fill-box; transform-origin: center; animation: reel-parpadeo 4.5s infinite; }
+.rg-boca { fill: none; stroke: #5fe8da; stroke-width: 1.6; stroke-linecap: round; }
+/* bocadillo: una frase de 8 palabras o menos, sale al segundo 1 */
+.robot-guia-bocadillo {
+    position: relative; max-width: 22ch; padding: .5rem .85rem; border-radius: 14px;
+    background: #fff; color: var(--tinta); font: 700 .98rem/1.25 "Outfit", "Segoe UI", sans-serif;
+    box-shadow: 0 6px 18px rgba(14, 42, 59, .16), inset 0 0 0 2px var(--tinta);
+    animation: reel-bocadillo 450ms var(--reel-curva) 1000ms both;
+}
+.robot-guia-bocadillo::before {
+    content: ""; position: absolute; left: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+    background: #fff; border-left: 2px solid var(--tinta); border-bottom: 2px solid var(--tinta); transform: rotate(45deg);
+}
+/* sobre fondo oscuro (portada) el robot lleva brazos y antena claros, como en el programa */
+.robot-portada .rg-brazo, .robot-portada .rg-antena { stroke: #e8f6ff; }
+.robot-portada .rg-sombra { fill: #000; opacity: .35; }
+.robot-portada .robot-guia-bocadillo { box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
+
+/* ---------- 4. Portada (R1, R2, R8, R12) ---------- */
+.portada-3d .portada-reel { max-width: 40rem; }
+.titular-portada { margin: 0 0 1.1rem; max-width: none; }
+.titular-portada .titular-previo {
+    display: inline-flex; align-items: center; gap: .6rem; margin-bottom: .6rem;
+    font: 700 clamp(.85rem, 1.2vw, 1rem)/1.2 "Inter", "Segoe UI", sans-serif; letter-spacing: .1em; color: #fff;
+}
+.titular-portada .titular-previo::before { content: ""; width: 1.8rem; height: 3px; background: var(--amarillo); border-radius: 2px; }
+.titular-portada .titular-grande {
+    display: block; font: 800 clamp(3.1rem, 7vw, 6.25rem)/.92 "Outfit", "Segoe UI", sans-serif; letter-spacing: -.05em; color: #fff;
+}
+/* la palabra clave: amarillo sobre azul oscuro (más de 10:1) */
+.titular-portada em { font-style: normal; color: var(--amarillo); }
+/* gancho en menos de 1 s: todo entra entre 0 y 960 ms, sin preloader */
+.portada-reel > *, .titular-portada > span { animation: reel-entra var(--reel-entrada) var(--reel-curva) both; }
+.titular-portada .titular-grande { animation-delay: 80ms; }
+.portada-reel > .portada-subtitulo { animation-delay: 180ms; }
+.portada-reel > .portada-acciones { animation-delay: 260ms; }
+.portada-reel > .titular-portada { animation: none; }
+.portada-3d .portada-subtitulo { font-size: clamp(1.1rem, 1.9vw, 1.4rem); max-width: 30ch; margin-bottom: 0; }
+.robot-portada { margin-top: 1.4rem; }
+/* deriva lenta de la escena (R3): 12 s ida y vuelta, sin salto (R10) */
+.escena-portada.escena-lista { animation: reel-deriva var(--reel-deriva) ease-in-out infinite alternate; will-change: transform; }
+
+/* «¿Te ayudo?» en coral, como «Inscríbete» (petición de Diego del 02/12); texto tinta, 5,3:1 */
+.asistente .asistente-abrir { background: var(--coral, #ff6b4a); border-color: var(--coral, #ff6b4a); color: var(--tinta, #0e2a3b); }
+.asistente .asistente-abrir:hover { background: var(--tinta, #0e2a3b); border-color: var(--tinta, #0e2a3b); color: #fff; }
+/* hover rápido con rebote en el botón principal */
+.portada-acciones .btn, .inscribete { transition: transform var(--reel-hover) var(--reel-rebote), background-color 150ms, color 150ms, box-shadow 150ms; }
+.portada-acciones .btn:hover { transform: translateY(-3px) scale(1.03); }
+
+/* ---------- 5. Cifras que cuentan (R9) ---------- */
+.reel-cifras { padding: clamp(2.5rem, 6vw, 4.5rem) 0; background: rgba(250, 250, 247, .72); }
+.reel-lema { max-width: 34rem; margin: 0 0 1.75rem; font-size: clamp(1.05rem, 1.6vw, 1.25rem); color: #33485a; }
+.reel-cifras-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.reel-cifras-lista a {
+    display: flex; flex-direction: column; gap: .2rem; height: 100%; padding: 1.1rem 1.25rem 1.2rem; border-radius: 18px;
+    background: #fff; color: var(--tinta); text-decoration: none; border: 2px solid #d5e2ea;
+    transition: transform var(--reel-hover) var(--reel-rebote), border-color 150ms;
+}
+.reel-cifras-lista a:hover { transform: translateY(-6px); border-color: var(--azul); }
+.reel-cifra { font: 800 clamp(3rem, 7vw, 5.5rem)/1 "Outfit", sans-serif; letter-spacing: -.05em; color: var(--azul); font-variant-numeric: tabular-nums; }
+/* la primera cifra es la más grande: contraste de escala */
+.reel-cifras-lista li:first-child .reel-cifra { color: var(--tinta); }
+.reel-cifra-texto { font-weight: 700; font-size: 1.05rem; color: #33485a; }
+
+/* «Explora la feria»: la foto deriva despacio (R3) y la palabra clave en amarillo */
+.recorrido-foto { position: relative; overflow: hidden; isolation: isolate; background: #11273f; }
+.recorrido-foto::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(0deg, #11273fec, transparent 85%), url("../img/feria-pabellon.webp") center / cover;
+    animation: reel-deriva var(--reel-deriva) ease-in-out infinite alternate;
+}
+.recorrido-foto h2 em { font-style: normal; color: var(--amarillo); }
+.recorrido-enlaces a { transition: transform var(--reel-hover) var(--reel-rebote); }
+.recorrido-enlaces a:hover { transform: translateX(6px); }
+
+/* cierre: una acción de una palabra, grande */
+.contador-zona .inscribete { font-size: clamp(1.6rem, 4.5vw, 2.4rem); padding: .9rem clamp(2.5rem, 7vw, 4.5rem); }
+.contador-zona .inscribete:hover { transform: translateY(-4px) scale(1.04); }
+
+/* ---------- 6. Cascada al llegar con el scroll (R7 y R4) ---------- */
+.reel-listo .reel-pieza:not(.reel-visto) { opacity: 0; }
+.reel-listo .reel-pieza.reel-visto:not(.reel-hecho) {
+    animation: reel-sube 600ms var(--reel-curva) backwards; animation-delay: calc(var(--reel-i, 0) * 60ms);
+}
+
+/* ---------- 7. Concursos: vídeos verticales en marco de móvil (9:16) ---------- */
+.rejilla-videos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 2rem 1.5rem; }
+.pagina-concursos .video-tarjeta { background: none; border: 0; border-radius: 0; overflow: visible; }
+.reel-movil {
+    padding: 0 7px 4px; border-radius: 32px; background: #0e2a3b;
+    box-shadow: 0 0 0 2px #36566f, 0 22px 40px -18px rgba(14, 42, 59, .55);
+    transition: transform var(--reel-hover) var(--reel-rebote);
+}
+/* las viñetas (vinetas.css) tienen su propio hover: este no se les aplica, si no crecían al pasar el cursor */
+.pagina-concursos .video-tarjeta:not(.vineta):hover .reel-movil { transform: translateY(-8px) scale(1.02); }
+.rl-barra { display: flex; justify-content: center; align-items: center; height: 42px; }
+.pagina-concursos .video-marco { border-radius: 18px; overflow: hidden; isolation: isolate; }
+/* póster con movimiento (Ken Burns) mientras no suena: es una capa aparte (js/reels.js),
+   así el <video> no se escala y sus controles no se recortan */
+.reel-poster { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; background: #0e2a3b; }
+.reel-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.reel-poster img, .pagina-concursos .video-respaldo img { animation: reel-deriva 10000ms ease-in-out infinite alternate; }
+.rl-play {
+    position: absolute; left: 50%; top: 50%; z-index: 3; width: 64px; height: 64px; margin: -32px 0 0 -32px;
+    display: grid; place-items: center; border: 0; border-radius: 50%; background: #fff; color: var(--tinta);
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, .35), 0 10px 24px rgba(0, 0, 0, .35);
+    transition: transform var(--reel-hover) var(--reel-rebote);
+}
+.rl-play:hover { transform: scale(1.1); }
+.rl-play:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 5px; }
+.rl-play svg { width: 30px; height: 30px; margin-left: 5px; }
+.video-marco.empezado .reel-poster { display: none; }
+.video-marco.reproduciendo .rl-play { opacity: 0; pointer-events: none; transform: scale(.8); }
+/* pastilla blanca en la barra del móvil (como la pregunta del reel n.º 4) */
+.reel-pastilla {
+    white-space: nowrap; padding: .2rem .8rem; border-radius: 999px;
+    background: #fff; color: var(--tinta); font-weight: 800; font-size: .8rem; line-height: 1.4;
+}
+/* subtítulo grande palabra a palabra, debajo del vídeo: la palabra clave en amarillo (contraste > 10:1) */
+.reel-subtitulos {
+    margin: 0; padding: .85rem .5rem 1rem; min-height: 4.6rem; text-align: center;
+    font: 800 clamp(1.45rem, 2.1vw, 1.75rem)/1.08 "Outfit", sans-serif; letter-spacing: -.02em; color: #fff;
+}
+.reel-subtitulos span { display: inline-block; }
+.reel-subtitulos .clave { color: var(--amarillo); }
+.reel-listo .video-tarjeta.reel-visto .reel-subtitulos span,
+.reel-listo .video-tarjeta.reel-hecho .reel-subtitulos span { animation: reel-entra 450ms var(--reel-curva) both; animation-delay: calc(450ms + var(--w, 0) * 160ms); }
+.pagina-concursos .video-texto { padding: 1rem .25rem 0; }
+.pagina-concursos .video-texto h3 { font-size: 1.3rem; letter-spacing: -.02em; color: var(--tinta); }
+
+/* ---------- 8. Foros, votación y tarjetas: microinteracción común ---------- */
+.foro-tarjeta, .pagina-votar .formulario, .red-ficha {
+    transition: transform var(--reel-hover) var(--reel-rebote), box-shadow var(--reel-hover) ease;
+}
+.foro-tarjeta:hover, .pagina-votar .formulario:hover, .red-ficha:hover {
+    transform: translateY(-8px); box-shadow: 0 18px 32px -16px rgba(14, 42, 59, .35);
+}
+/* el año grande del foro: contraste de escala */
+.foro-imagen.reel-foro-anio { font: 800 clamp(3.2rem, 6vw, 4.5rem)/1 "Outfit", sans-serif; letter-spacing: -.05em; }
+.pagina-votar .formulario h2 { font-size: clamp(1.4rem, 2.2vw, 1.75rem); color: var(--tinta); }
+.pagina-votar .btn-feria { min-width: 8rem; font-size: 1.1rem; }
+.reel-votos { font: 800 1.15rem/1 "Outfit", sans-serif; color: var(--azul); font-variant-numeric: tabular-nums; }
+
+/* ---------- 9. Móvil 390 px ---------- */
+@media (max-width: 767px) {
+    .reel-cifras-lista { grid-template-columns: 1fr; }
+    .reel-cifras-lista a { flex-direction: row; align-items: baseline; gap: .75rem; }
+    .robot-portada { margin-top: 1rem; }
+    .robot-guia-dibujo { width: 44px; height: 58px; }
+    .robot-guia-bocadillo { font-size: 1rem; }
+    .reel-cabecera { gap: 0; }
+    .reel-cabecera .robot-guia { margin-bottom: 1.25rem; }
+    .reel-subtitulos { font-size: 1.75rem; }
+}
+
+/* ---------- 10. Reducir movimiento (R12): se quita todo el movimiento, se mantiene color, tamaño y orden ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .escena-portada, .robot-guia-dibujo, .robot-guia *, .recorrido-foto::before, .reel-pieza,
+    .portada-reel > *, .titular-portada > span, .reel-cabecera *, .titular-reel em::after,
+    .reel-poster img, .video-respaldo img, .reel-subtitulos span, .rl-play {
+        animation: none !important; transition: none !important; opacity: 1; translate: none;
+    }
+    .reel-pieza, .foro-tarjeta, .reel-cifras-lista a { transform: none !important; }
+}
+
+/* ---------- 11. Creadores (dentro del pie oscuro): titular claro y palabra clave amarilla ---------- */
+.creadores h2.titular-reel { color: #fff; }
+.creadores .titular-reel em { color: var(--amarillo); }
+.creadores .titular-reel em::after { content: none; }
+.creadores h3 { color: #ffe680; }
