@@ -1,6 +1,8 @@
 <?php
 // Utilidades comunes de la capa de datos: hora de la feria, carpetas privadas y salida segura.
 
+require_once __DIR__ . "/mb-compat.php";   // funciones mb_* si el servidor no tiene mbstring
+
 const FERIA_ZONA = "Europe/Madrid";
 const RAIZ_WEB = __DIR__ . "/..";          // carpeta web/ (en el servidor, la raíz del sitio)
 const RAIZ_REPO = __DIR__ . "/../..";      // carpeta que contiene web/

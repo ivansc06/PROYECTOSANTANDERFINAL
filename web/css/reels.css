@@ -163,7 +163,8 @@ h1.titular-reel, h2.titular-reel {
     box-shadow: 0 0 0 2px #36566f, 0 22px 40px -18px rgba(14, 42, 59, .55);
     transition: transform var(--reel-hover) var(--reel-rebote);
 }
-.pagina-concursos .video-tarjeta:hover .reel-movil { transform: translateY(-8px) scale(1.02); }
+/* las viñetas (vinetas.css) tienen su propio hover: este no se les aplica, si no crecían al pasar el cursor */
+.pagina-concursos .video-tarjeta:not(.vineta):hover .reel-movil { transform: translateY(-8px) scale(1.02); }
 .rl-barra { display: flex; justify-content: center; align-items: center; height: 42px; }
 .pagina-concursos .video-marco { border-radius: 18px; overflow: hidden; isolation: isolate; }
 /* póster con movimiento (Ken Burns) mientras no suena: es una capa aparte (js/reels.js),

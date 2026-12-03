@@ -151,3 +151,11 @@
     }
     .vinetas-estela { display: none !important; }
 }
+
+/* ---------- Ajustes 03/12 ----------
+   La tira de viñetas tiene fondo claro (trama de cómic): en modo noche (inmersion.css) los textos de
+   Concursos se aclaraban y no se leían (1,2:1). Dentro de la tira van en tinta (14:1) y el enlace en azul (6,4:1). */
+.inmersion main .vinetas-js .vinetas-pista .video-texto :is(p, h3) { color: var(--tinta, #0e2a3b); }
+.inmersion main .vinetas-js .vinetas-pista .video-texto a { color: var(--azul, #1f5faf); }
+/* al pasar el cursor, las viñetas vecinas no cambian de tamaño; la del centro solo se eleva 6 px */
+.vinetas-js .vineta:not(.vineta-activa):hover .vineta-marco { transform: scale(.86) rotate(var(--giro, 0deg)); }

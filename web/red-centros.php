@@ -1,4 +1,9 @@
 <?php
+// Trozo de centros.php: abierto suelto daría un error fatal (y mostraría rutas), así que responde 404.
+if (realpath($_SERVER["SCRIPT_FILENAME"] ?? "") === __FILE__) {
+    http_response_code(404);
+    exit;
+}
 $red = json_decode(file_get_contents(__DIR__ . '/lib/red-centros.json'), true, 512, JSON_THROW_ON_ERROR);
 ?>
 <section class="red-educativa container" aria-labelledby="titulo-red">
