@@ -96,6 +96,7 @@
 .voto-nota { margin: 1rem 0 .8rem; color: #24313d; font-size: 1rem; font-weight: 500; float: none; width: auto; }
 .voto-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 
+.voto-premio legend + * { clear: both; }
 .voto-opciones, .voto-lista { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); list-style: none; margin: 0; padding: 0; }
 .voto-opcion { position: relative; }
 .voto-opcion input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -121,6 +122,42 @@
 .voto-ranking { list-style: none; margin: 1rem 0 0; padding: 0; }
 .voto-ranking li { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid #e3eaf1; }
 .voto-ranking strong { white-space: nowrap; }
+
+/* ---------- Votación en un solo formulario (votar.php + js/votar.js) ---------- */
+/* Botón principal: coral con texto tinta (contraste 5,3:1; el blanco sobre coral no cumple AA) */
+.btn-voto { background: var(--coral, #ff6b4a); color: var(--tinta, #0e2a3b); border: 2px solid var(--coral, #ff6b4a); border-radius: 12px; font-weight: 800; padding: .65rem 1.4rem; }
+.btn-voto:hover, .btn-voto:focus-visible { background: #ff8366; border-color: var(--tinta, #0e2a3b); color: var(--tinta, #0e2a3b); }
+.btn-voto:focus-visible { outline: 3px solid #916000; outline-offset: 2px; }
+.btn-voto:disabled { background: #e3eaf1; border-color: #c4d0dc; color: #4a5a68; cursor: not-allowed; }
+.voto-guia { margin-top: 0; }
+.voto-premio { background: rgba(255, 255, 255, .97); border: 1px solid #d5e0ea !important; border-radius: 16px; padding: 1rem 1.2rem 1.2rem !important; margin: 0 0 1rem !important; box-shadow: 0 8px 24px rgba(14, 42, 59, .06); }
+.voto-premio legend { float: left; width: 100%; max-width: 100%; margin: 0 0 .8rem; padding: 0; font-size: inherit; display: grid; grid-template-columns: auto 1fr; column-gap: .8rem; align-items: center; }
+.voto-premio .voto-num { grid-row: 1 / span 2; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--azul, #1f5faf); color: #fff; font-weight: 800; font-family: "Outfit", "Segoe UI", Arial, sans-serif; }
+.voto-premio .voto-cat-nombre { font-family: "Outfit", "Segoe UI", Arial, sans-serif; font-weight: 800; font-size: clamp(1.15rem, 3.5vw, 1.4rem); color: var(--azul, #1f5faf); }
+.voto-resumen, .voto-ya { background: rgba(255, 255, 255, .97); border: 1px solid #d5e0ea; border-radius: 16px; padding: 1.1rem 1.3rem; box-shadow: 0 8px 24px rgba(14, 42, 59, .06); }
+.voto-resumen { border-left: 6px solid var(--turquesa, #12b5a5); }
+.voto-resumen-titulo, .voto-ya-titulo { font-family: "Outfit", "Segoe UI", Arial, sans-serif; font-weight: 800; font-size: 1.3rem; color: var(--tinta, #0e2a3b); margin: 0 0 .6rem; }
+.voto-resumen-lista { list-style: none; margin: 0 0 .8rem; padding: 0; display: grid; gap: .4rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.voto-resumen-lista li { display: flex; flex-direction: column; padding: .5rem .8rem; border-radius: 10px; background: #f3f6fa; }
+.voto-resumen-lista li span { font-size: .85rem; color: #3b4b5a; }
+.voto-resumen-lista li strong { color: #3b4b5a; font-weight: 600; }
+.voto-resumen-lista li small { display: block; font-weight: 500; font-size: .82rem; color: #3b4b5a; }
+.voto-resumen-lista li.hecho { background: #e7f7f5; }
+.voto-resumen-lista li.hecho strong { color: var(--tinta, #0e2a3b); font-weight: 800; }
+.voto-estado-envio { margin: 0; font-size: .95rem; color: #24313d; }
+.voto-acciones { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+.votos-resultados { display: grid; gap: 1rem; }
+.votos-resultados .voto-cat { padding: 1rem 1.3rem; }
+
+.voto-dialogo { border: 0; border-radius: 18px; padding: 1.4rem 1.5rem; width: min(560px, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; color: var(--tinta, #0e2a3b); background: #fff; box-shadow: 0 24px 60px rgba(14, 42, 59, .35); }
+.voto-dialogo::backdrop { background: rgba(8, 27, 43, .65); }
+.voto-dialogo .voto-resumen-lista { grid-template-columns: 1fr; }
+
+@media (max-width: 575.98px) {
+    .voto-premio { padding: .9rem .8rem 1rem !important; }
+    .voto-premio legend { column-gap: .6rem; }
+    .voto-acciones .btn, .voto-enviar .btn { width: 100%; }
+}
 
 @media (max-width: 575.98px) {
     .voto-cat-boton { flex-wrap: wrap; gap: .4rem .8rem; }
@@ -189,6 +226,7 @@ html.alto-contraste .navbar-feria .nav-link:not(.active) { color: #00264d; }
 html.alto-contraste .btn-feria-amarillo { color: #0e2a3b; background: #ffd100; border-color: #0e2a3b; }
 html.alto-contraste .formulario, html.alto-contraste .acceso-tarjeta, html.alto-contraste .voto-cat,
 html.alto-contraste .aviso-voto, html.alto-contraste .mis-votos, html.alto-contraste .voto-estado,
+html.alto-contraste .voto-premio, html.alto-contraste .voto-resumen, html.alto-contraste .voto-ya, html.alto-contraste .voto-dialogo,
 html.alto-contraste .usuario-panel { background: #fff; border-color: #000; }
 html.alto-contraste .voto-opcion label, html.alto-contraste .voto-lista a,
 html.alto-contraste .acceso-form input { border-color: #000; }

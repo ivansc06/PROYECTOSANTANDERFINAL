@@ -17,7 +17,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$bdCaida) {
     if ($alta['ok']) {
         // se entra directamente: un paso menos (login() regenera el id de sesión)
         $acceso = login(campo_post('email'), campo_post('clave'));
-        flash('ok', '¡Cuenta creada! La organización la revisa antes de abrirte el voto.');
+        $cuentaNueva = $acceso['ok'] ? usuario_actual() : null;
+        flash('ok', $cuentaNueva && $cuentaNueva['verificado']
+            ? '¡Cuenta creada! Ya puedes votar.'
+            : '¡Cuenta creada! La organización la revisa antes de abrirte el voto.');
         redirigir($acceso['ok'] ? ($volver !== '' && $volver !== 'index.php' ? $volver : 'mi-cuenta.php') : 'login.php');
     }
     $errores = $alta['errores'];

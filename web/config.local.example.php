@@ -4,7 +4,8 @@
 // Sin config.local.php, en tu ordenador la web usa SQLite en datos/feria.sqlite y no hace falta nada más.
 
 // --- SERVIDOR (MySQL): http://172.26.10.1:8088/ desde /var/www/Grupo8
-// 1. Crea la base de datos y el usuario (o usa los que te den) e importa base_datos.sql una vez (phpMyAdmin o cliente mysql).
+// 1. En phpMyAdmin, con la base de datos del grupo ya elegida, importa docs/base_datos_servidor.sql una vez
+//    (sin CREATE DATABASE ni USE; la base y el usuario ya los tienes). No se crea sola.
 // 2. Rellena estas tres líneas. El host suele ser localhost o 127.0.0.1; el puerto, 3306.
 defined("DB_DSN")     || define("DB_DSN", "mysql:host=127.0.0.1;port=3306;dbname=NOMBRE_DE_LA_BASE;charset=utf8mb4");
 defined("DB_USUARIO") || define("DB_USUARIO", "USUARIO_DE_MYSQL");

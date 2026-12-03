@@ -1,5 +1,5 @@
--- Esquema de la feria para importar en phpMyAdmin (versión 7). SIN datos personales: solo tablas, los 3 premios,
--- los ajustes iniciales (votación cerrada) y los 20 centros de la red La Salle.
+-- Esquema de la feria para importar en phpMyAdmin (versión 8). SIN datos personales: solo tablas, los 3 premios,
+-- los ajustes iniciales (votación abierta y cuentas verificadas al registrarse) y los 20 centros de la red La Salle.
 -- Cómo: en phpMyAdmin elige TU base de datos en la columna izquierda -> pestaña «Importar» -> este archivo -> Continuar.
 -- Pensado para poder repetirse: usa CREATE TABLE IF NOT EXISTS e INSERT IGNORE y solo siembra los centros si no hay ninguno.
 -- Es una copia de base_datos.sql sin las líneas CREATE DATABASE y USE (el servidor ya te da la base creada).
@@ -191,9 +191,15 @@ INSERT IGNORE INTO categorias_voto (clave, nombre, descripcion) VALUES
     ('publico', 'Favorito del público', 'La empresa que más te ha gustado en general.');
 UPDATE categorias_voto SET descripcion = 'El puesto del mercadillo mejor presentado.' WHERE clave = 'mejor-stand';
 UPDATE categorias_voto SET descripcion = 'La empresa que más te ha gustado en general.' WHERE clave = 'publico';
+-- Versión 8: la votación nace abierta y las cuentas nuevas se verifican solas.
 INSERT IGNORE INTO ajustes (clave, valor) VALUES
-    ('votacion_abierta','0'), ('votacion_inicio',''), ('votacion_fin',''), ('registro_autoverifica','0');
-UPDATE ajustes SET valor = '0' WHERE clave = 'registro_autoverifica';
+    ('votacion_abierta','1'), ('votacion_inicio',''), ('votacion_fin',''), ('registro_autoverifica','1');
+-- En una base ya creada (versión anterior a la 8) se aplican una sola vez; una votación ya 'cerrada' no se reabre.
+SET @migrar8 = NOT EXISTS (SELECT 1 FROM ajustes WHERE clave = 'esquema_version' AND CAST(valor AS UNSIGNED) >= 8);
+UPDATE ajustes SET valor = '1' WHERE @migrar8 AND clave = 'votacion_abierta' AND valor <> 'cerrada';
+UPDATE ajustes SET valor = '' WHERE @migrar8 AND clave IN ('votacion_inicio','votacion_fin');
+UPDATE ajustes SET valor = '1' WHERE @migrar8 AND clave = 'registro_autoverifica';
+UPDATE usuarios SET verificado = 1 WHERE @migrar8 AND rol = 'visitante';
 
 -- Una instalación con catálogo conserva sus centros. Solo la primera instalación vacía recibe los 20 centros de la red La Salle.
 SET @crear_centros = NOT EXISTS (SELECT 1 FROM centros)
@@ -283,6 +289,6 @@ UPDATE centros SET nombre = 'La Salle Managua', ciudad = 'Palencia', descripcion
 -- Versión 5: fuera los vídeos de muestra y la marca de ejemplo de los centros (idempotente).
 DELETE FROM videos WHERE titulo LIKE 'EJEMPLO:%';
 UPDATE centros SET ejemplo = 0 WHERE ejemplo = 1;
-INSERT INTO ajustes (clave, valor) VALUES ('esquema_version','7')
-ON DUPLICATE KEY UPDATE valor = GREATEST(CAST(valor AS UNSIGNED), 7);
+INSERT INTO ajustes (clave, valor) VALUES ('esquema_version','8')
+ON DUPLICATE KEY UPDATE valor = GREATEST(CAST(valor AS UNSIGNED), 8);
 COMMIT;

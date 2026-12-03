@@ -4,21 +4,21 @@
 
 require_once __DIR__ . "/centros_red.php";
 
-const ESQUEMA_VERSION = 7;
+const ESQUEMA_VERSION = 8;
 
-// Las tres categorías de voto (clave => [nombre, descripción])
+// Las tres categorías de voto (clave => [nombre, descripción]), en el orden en que se muestran y se votan
 const CATEGORIAS_VOTO = [
+    "publico"     => ["Favorito del público", "La empresa que más te ha gustado en general."],
     "mejor-stand" => ["Mejor stand", "El puesto del mercadillo mejor presentado."],
     "innovador"   => ["Proyecto más innovador", "La empresa simulada con la idea más original."],
-    "publico"     => ["Favorito del público", "La empresa que más te ha gustado en general."],
 ];
 
 // Ajustes iniciales (solo se crean si no existen)
 const AJUSTES_INICIALES = [
-    "votacion_abierta"     => "0",
-    "votacion_inicio"      => "",   // "AAAA-MM-DD HH:MM:SS" hora de Madrid; vacío = sin límite
+    "votacion_abierta"     => "1",   // desde la versión 8 la votación nace abierta (el panel de admin puede cerrarla)
+    "votacion_inicio"      => "",    // "AAAA-MM-DD HH:MM:SS" hora de Madrid; vacío = sin límite
     "votacion_fin"         => "",
-    "registro_autoverifica" => "0",
+    "registro_autoverifica" => "1",  // las cuentas nuevas pueden votar al momento (siguen necesitando iniciar sesión)
 ];
 
 function esquema_sqlite(): array
@@ -142,7 +142,8 @@ function migrar_sqlite(PDO $pdo): void
     // IMMEDIATE serializa los primeros accesos a una base recién creada.
     $pdo->exec("BEGIN IMMEDIATE");
     try {
-        if (version_instalada($pdo) < ESQUEMA_VERSION) {
+        $instalada = version_instalada($pdo);
+        if ($instalada < ESQUEMA_VERSION) {
             foreach (esquema_sqlite() as $sql) {
                 $pdo->exec($sql);
             }
@@ -163,7 +164,14 @@ function migrar_sqlite(PDO $pdo): void
             foreach (AJUSTES_INICIALES as $clave => $valor) {
                 $st->execute([$clave, $valor]);
             }
-            $pdo->exec("UPDATE ajustes SET valor = '0' WHERE clave = 'registro_autoverifica'");
+            // Versión 8: votación abierta sin fechas y cuentas verificadas al registrarse (también en bases ya creadas).
+            // Una votación ya finalizada ('cerrada') no se reabre.
+            if ($instalada < 8) {
+                $pdo->exec("UPDATE ajustes SET valor = '1' WHERE clave = 'votacion_abierta' AND valor <> 'cerrada'");
+                $pdo->exec("UPDATE ajustes SET valor = '' WHERE clave IN ('votacion_inicio', 'votacion_fin')");
+                $pdo->exec("UPDATE ajustes SET valor = '1' WHERE clave = 'registro_autoverifica'");
+                $pdo->exec("UPDATE usuarios SET verificado = 1 WHERE rol = 'visitante'");
+            }
             if (!$pdo->query("SELECT 1 FROM centros LIMIT 1")->fetchColumn()) {
                 // Instalación nueva: los 20 centros de la red La Salle (docs/INVESTIGACION_CENTROS.md).
                 $st = $pdo->prepare("INSERT INTO centros (nombre, ciudad, descripcion, siglas, stand_color, web, imagen, ejemplo) VALUES (?, ?, ?, ?, ?, ?, ?, 0)");
@@ -201,11 +209,18 @@ function migrar(PDO $pdo): void
         if (version_instalada($pdo) >= ESQUEMA_VERSION) {
             return;
         }
-        $archivo = RAIZ_REPO . "/base_datos.sql";
-        $texto = is_readable($archivo) ? file_get_contents($archivo) : "";
+        // base_datos.sql junto a web/ (repositorio) o, en el servidor del centro, dentro de web/lib/
+        // (allí la carpeta de encima, /var/www, no es del grupo y no se puede subir nada).
+        $texto = "";
+        foreach ([RAIZ_REPO . "/base_datos.sql", __DIR__ . "/base_datos.sql"] as $archivo) {
+            if (is_readable($archivo)) {
+                $texto = file_get_contents($archivo);
+                break;
+            }
+        }
         $partes = explode("-- ESQUEMA DE LA FERIA", $texto, 2);
         if (count($partes) !== 2) {
-            throw new RuntimeException("Para inicializar MySQL, instala base_datos.sql junto a web/ o impórtalo con tu cliente SQL.");
+            throw new RuntimeException("Para inicializar MySQL, pon base_datos.sql junto a web/ o en web/lib/, o impórtalo con tu cliente SQL.");
         }
         // El fichero usa SQL simple, una sentencia terminada en punto y coma por línea final.
         $sql = preg_replace('/^--[^\r\n]*/m', '', $partes[1]);

@@ -147,7 +147,13 @@ function registrar(string $email, string $clave, $casillaMayor14, ?string $nombr
     if (!$consiente) {
         return ["ok" => false, "errores" => ["privacidad" => "Para crear tu cuenta necesitamos tu consentimiento."]];
     }
-    return crear_cuenta($email, $clave, "visitante", $nombre, true, false, ahora());
+    // registro_autoverifica = "1": la cuenta nueva puede votar al momento (si la BD no responde, queda sin verificar)
+    try {
+        $verificada = ajuste_leer("registro_autoverifica", "0") === "1";
+    } catch (Throwable $e) {
+        $verificada = false;
+    }
+    return crear_cuenta($email, $clave, "visitante", $nombre, true, $verificada, ahora());
 }
 
 /* ------------------------------------------------------- limitador intentos */

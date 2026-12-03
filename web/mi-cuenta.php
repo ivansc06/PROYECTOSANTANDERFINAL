@@ -19,10 +19,11 @@ require __DIR__ . '/header.php';
             <h2 class="h4">Tu votación</h2>
             <p><?= $cuenta['verificado'] ? 'Cuenta verificada.' : 'La organización tiene pendiente verificar tu cuenta. Podrás votar en cuanto la verifique y se abra el plazo.' ?></p>
             <?php $misVotos = votos_de_usuario((int) $cuenta['id']); ?>
-            <ul><?php foreach (categorias_listar() as $cat) { ?>
-                <li><?= h($cat['nombre']) ?> · <?= isset($misVotos[$cat['clave']]) ? 'Voto registrado' : 'Pendiente de votar' ?></li>
+            <?php $empresasVoto = empresas_votables(); $yaVoto = count($misVotos) >= count(categorias_listar()); ?>
+            <ul class="mi-cuenta-votos"><?php foreach (categorias_listar() as $cat) { $e = $empresasVoto[$misVotos[$cat['clave']] ?? ''] ?? null; ?>
+                <li><?= h($cat['nombre']) ?> · <?= $e ? '<strong>' . h($e['nombre']) . '</strong>' : (isset($misVotos[$cat['clave']]) ? 'Voto registrado' : 'Pendiente de votar') ?></li>
             <?php } ?></ul>
-            <a class="btn btn-feria" href="votar.php">Ir a la votación</a>
+            <a class="btn btn-feria" href="votar.php"><?= $yaVoto ? 'Ver mis votos' : 'Ir a la votación' ?></a>
         <?php } else { ?>
             <a class="btn btn-feria" href="<?= pagina_de_rol($cuenta['rol']) ?>">Abrir mi panel</a>
         <?php } ?>

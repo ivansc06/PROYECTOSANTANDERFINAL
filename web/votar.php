@@ -1,20 +1,48 @@
 <?php
-// Votación de la feria: tres categorías y, dentro de cada una, las 20 empresas de empresas.txt.
-// Cada categoría es un acordeón accesible (botón con aria-expanded + panel). La lógica está en js/usuario.js.
+// Votación de la feria: UN formulario con las tres categorías (en orden) y, en cada una, las 20 empresas de empresas.txt.
+// Abajo, un resumen que se actualiza al elegir y el botón «Enviar mis votos» (js/votar.js). Al enviar, una ventana
+// de confirmación (<dialog>); sin JavaScript, el servidor enseña una página de confirmación equivalente.
+// Un único POST guarda los 3 votos en una transacción (votar_todos): o se guardan todos o ninguno.
 require_once __DIR__ . '/lib/auth.php';
 require_once __DIR__ . '/lib/consultas.php';
 
 const COOKIE_AVISO_VOTO = 'feria_aviso_voto';
 
+$categoriasVoto = categorias_listar();
+$empresasVoto = empresas_votables();
+$paso = 'formulario';          // formulario | confirmar (sin JS)
+$elegidas = [];                // [categoria => clave de empresa] que se vuelve a marcar si hay que repetir el formulario
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $visitante = requiere_rol('visitante');
     exigir_csrf();
-    $categoria = campo_post('categoria');
-    $resultado = votar((int) $visitante['id'], campo_post('empresa'), $categoria);
-    flash($resultado === VOTO_OK ? 'ok' : 'error', VOTO_MENSAJES[$resultado]);
-    // si falla, se vuelve con esa categoría abierta
-    $abrir = ($resultado !== VOTO_OK && preg_match('/^[a-z-]{1,40}$/', $categoria)) ? '?abrir=' . $categoria : '';
-    redirigir('votar.php' . $abrir . '#votos');
+    foreach ($categoriasVoto as $cat) {
+        $valor = is_array($_POST['voto'] ?? null) ? ($_POST['voto'][$cat['clave']] ?? '') : '';
+        if (is_string($valor) && $valor !== '') {
+            $elegidas[$cat['clave']] = $valor;
+        }
+    }
+    if (campo_post('revisar') === '1') {
+        // «Revisar» en la página de confirmación: vuelve al formulario con lo elegido
+    } elseif (campo_post('confirmado') === '1') {
+        $resultado = votar_todos((int) $visitante['id'], $elegidas);
+        if ($resultado === VOTO_OK) {
+            flash('ok', '¡Tus votos se han registrado! Gracias por participar.');
+            redirigir('votar.php#votos');
+        }
+        flash('error', VOTO_MENSAJES[$resultado]);
+        if ($resultado === VOTO_DUPLICADO) {
+            redirigir('votar.php#votos');
+        }
+    } else {
+        // Envío sin JavaScript: primero se pide confirmación (si falta algo, se vuelve al formulario con el aviso)
+        $valido = votos_validar($elegidas);
+        if ($valido === VOTO_OK) {
+            $paso = 'confirmar';
+        } else {
+            flash('error', VOTO_MENSAJES[$valido]);
+        }
+    }
 }
 
 // «No volver a mostrar» sin JavaScript (con JS lo hace usuario.js sin recargar)
@@ -25,12 +53,10 @@ if (($_GET['aviso'] ?? '') === 'no') {
 
 $cuenta = usuario_actual();
 $estado = estado_votacion();
-$categoriasVoto = categorias_listar();
-$empresasVoto = empresas_votables();
 $esVisitante = $cuenta && $cuenta['rol'] === 'visitante';
-$puedeVotar = $estado === 'abierta' && $esVisitante && $cuenta['verificado'];
 $misVotos = $esVisitante ? votos_de_usuario((int) $cuenta['id']) : [];
-$abrir = is_string($_GET['abrir'] ?? null) ? $_GET['abrir'] : '';
+$yaVoto = $esVisitante && count(array_intersect_key($misVotos, array_flip(array_column($categoriasVoto, 'clave')))) === count($categoriasVoto);
+$puedeVotar = $estado === 'abierta' && $esVisitante && $cuenta['verificado'] && !$yaVoto;
 $mostrarAviso = !$cuenta && $estado !== 'finalizada' && ($_COOKIE[COOKIE_AVISO_VOTO] ?? '') !== 'no';
 $totalEmpresas = count($empresasVoto);
 
@@ -52,15 +78,26 @@ function lista_empresas_lectura(array $empresas, ?string $marcada = null): strin
     }
     return $html . '</ul>';
 }
+
+/** Resumen de tres elecciones en modo lectura: una fila por premio con la empresa elegida. */
+function resumen_votos(array $categorias, array $empresas, array $elegidas, string $clase = 'voto-resumen-lista'): string
+{
+    $html = '<ul class="' . h($clase) . '">';
+    foreach ($categorias as $cat) {
+        $e = $empresas[$elegidas[$cat['clave']] ?? ''] ?? null;
+        $html .= '<li' . ($e ? ' class="hecho"' : '') . '><span>' . h($cat['nombre']) . '</span> '
+            . '<strong>' . ($e ? h($e['nombre']) . ' <small>' . h($e['sector']) . ' · ' . h($e['centro']) . '</small>' : 'Sin elegir') . '</strong></li>';
+    }
+    return $html . '</ul>';
+}
 ?>
-<noscript><style>.voto-cat-panel[hidden] { display: block !important; } .voto-cat-boton .voto-flecha { display: none; }</style></noscript>
 <section class="seccion pagina-votar"><div class="container">
     <div class="reel-cabecera">
         <div>
             <?= titulo_pagina($estado === 'finalizada' ? 'Resultados de la <em>votación</em>' : 'Vota a tus <em>empresas</em>', '', ['nivel' => 'h1']) ?>
             <p class="reel-sub"><?= $estado === 'finalizada' ? 'Recuento final por categoría.' : 'Tres premios, ' . $totalEmpresas . ' empresas y un voto por premio.' ?></p>
         </div>
-        <?= robot_guia($estado === 'finalizada' ? 'Mira quién ha ganado' : 'Abre un premio y elige') ?>
+        <?= robot_guia($estado === 'finalizada' ? 'Mira quién ha ganado' : 'Elige tus tres favoritas') ?>
     </div>
 
     <div id="votos" class="votos-zona" tabindex="-1">
@@ -85,50 +122,16 @@ function lista_empresas_lectura(array $empresas, ?string $marcada = null): strin
         <p class="voto-estado"><strong>La votación todavía no está abierta.</strong> Mientras, echa un vistazo a las empresas que compiten.</p>
     <?php } elseif ($estado === 'abierta' && $cuenta && !$esVisitante) { ?>
         <p class="voto-estado">La votación es para visitantes: las cuentas de empresa y de organización no votan.</p>
-    <?php } elseif ($estado === 'abierta' && $esVisitante && !$cuenta['verificado']) { ?>
+    <?php } elseif ($estado === 'abierta' && $esVisitante && !$cuenta['verificado'] && !$yaVoto) { ?>
         <p class="voto-estado"><strong>Tu cuenta está en revisión.</strong> La organización la confirma antes de abrirte el voto; mientras, puedes ver las empresas.</p>
     <?php } ?>
 
-    <?php if ($esVisitante && $estado !== 'finalizada') { ?>
-        <section class="mis-votos" id="mis-votos" aria-labelledby="mis-votos-titulo">
-            <h2 id="mis-votos-titulo" class="h6">Mis votos <span><?= count($misVotos) ?> de <?= count($categoriasVoto) ?></span></h2>
-            <ul>
-            <?php foreach ($categoriasVoto as $cat) { $voto = $misVotos[$cat['clave']] ?? null; ?>
-                <li class="<?= $voto ? 'hecho' : '' ?>"><span><?= h($cat['nombre']) ?></span> <strong><?= $voto ? h($empresasVoto[$voto]['nombre'] ?? $voto) : 'Sin votar' ?></strong></li>
-            <?php } ?>
-            </ul>
-        </section>
-    <?php } ?>
-
-    <div class="votos-acordeon" data-acordeon>
+    <?php if ($estado === 'finalizada') { ?>
+        <div class="votos-resultados">
         <?php foreach ($categoriasVoto as $cat) {
-            $k = h($cat['clave']);
-            $voto = $misVotos[$cat['clave']] ?? null;
-            $abierto = $abrir === $cat['clave'];
-            if ($estado === 'finalizada') {
-                $chip = 'Ver resultado';
-            } elseif ($voto) {
-                $chip = 'Votado: ' . ($empresasVoto[$voto]['nombre'] ?? $voto);
-            } elseif ($puedeVotar) {
-                $chip = 'Elige entre ' . $totalEmpresas;
-            } else {
-                $chip = $totalEmpresas . ' empresas';
-            }
-        ?>
-        <section class="voto-cat<?= $voto ? ' votada' : '' ?>">
-            <h2 class="voto-cat-titulo">
-                <button type="button" class="voto-cat-boton" id="cat-boton-<?= $k ?>" aria-expanded="<?= $abierto ? 'true' : 'false' ?>" aria-controls="cat-panel-<?= $k ?>">
-                    <span class="voto-cat-texto">
-                        <span class="voto-cat-nombre"><?= h($cat['nombre']) ?></span>
-                        <span class="voto-cat-desc"><?= h($cat['descripcion']) ?></span>
-                    </span>
-                    <span class="voto-cat-chip"><?= h($chip) ?></span>
-                    <svg class="voto-flecha" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-            </h2>
-            <div class="voto-cat-panel" id="cat-panel-<?= $k ?>" role="region" aria-labelledby="cat-boton-<?= $k ?>"<?= $abierto ? '' : ' hidden' ?>>
-            <?php if ($estado === 'finalizada') { ?>
-                <?php $clasificacion = array_filter(votos_resultados($cat['clave']), fn($fila) => $fila['votos'] > 0); ?>
+            $clasificacion = array_filter(votos_resultados($cat['clave']), fn($fila) => $fila['votos'] > 0); ?>
+            <section class="voto-cat" aria-labelledby="res-<?= h($cat['clave']) ?>">
+                <h2 class="voto-cat-nombre" id="res-<?= h($cat['clave']) ?>"><?= h($cat['nombre']) ?></h2>
                 <?php if (!$clasificacion) { ?><p class="voto-nota">No se registraron votos en esta categoría.</p><?php } else { ?>
                     <ol class="voto-ranking">
                     <?php $posicion = 0; $anterior = null; $indice = 0; foreach ($clasificacion as $fila) {
@@ -142,36 +145,90 @@ function lista_empresas_lectura(array $empresas, ?string $marcada = null): strin
                         </li>
                     <?php } ?></ol>
                 <?php } ?>
-            <?php } elseif ($voto) { ?>
-                <p class="voto-nota">Tu voto es para <strong><?= h($empresasVoto[$voto]['nombre'] ?? $voto) ?></strong>. Es un voto por premio y queda guardado.</p>
-                <?= lista_empresas_lectura($empresasVoto, $voto) ?>
-            <?php } elseif ($puedeVotar) { ?>
-                <form method="post" class="voto-form">
-                    <?= csrf_campo() ?>
-                    <input type="hidden" name="categoria" value="<?= $k ?>">
-                    <fieldset>
-                        <legend class="voto-nota">Elige una empresa para «<?= h($cat['nombre']) ?>»:</legend>
-                        <div class="voto-opciones">
-                        <?php foreach ($empresasVoto as $clave => $e) { $idOpcion = 'op-' . $k . '-' . h($clave); ?>
-                            <div class="voto-opcion">
-                                <input type="radio" name="empresa" id="<?= $idOpcion ?>" value="<?= h($clave) ?>" required>
-                                <label for="<?= $idOpcion ?>"><span class="voto-nombre"><?= h($e['nombre']) ?></span><span class="voto-meta"><?= h($e['sector']) ?> · <?= h($e['centro']) ?></span></label>
-                            </div>
-                        <?php } ?>
-                        </div>
-                    </fieldset>
-                    <div class="voto-enviar">
-                        <button class="btn btn-feria" type="submit">Votar<span class="visually-hidden"> en <?= h($cat['nombre']) ?></span></button>
-                        <span>Solo se puede votar una vez por premio.</span>
-                    </div>
-                </form>
-            <?php } else { ?>
-                <?= lista_empresas_lectura($empresasVoto) ?>
-            <?php } ?>
-            </div>
-        </section>
+            </section>
         <?php } ?>
-    </div>
+        </div>
+
+    <?php } elseif ($yaVoto) { ?>
+        <section class="voto-ya" aria-labelledby="voto-ya-titulo">
+            <h2 id="voto-ya-titulo" class="voto-ya-titulo">Ya has votado</h2>
+            <p class="voto-nota">Estos son tus votos. Solo se puede votar una vez por premio y no se pueden cambiar.</p>
+            <?= resumen_votos($categoriasVoto, $empresasVoto, $misVotos) ?>
+            <p><a class="btn btn-feria-borde" href="empresas.php">Ver todas las empresas</a></p>
+        </section>
+
+    <?php } elseif ($puedeVotar && $paso === 'confirmar') { ?>
+        <section class="voto-ya" aria-labelledby="voto-conf-titulo">
+            <h2 id="voto-conf-titulo" class="voto-ya-titulo">¿Seguro que quieres enviar tus votos?</h2>
+            <p class="voto-nota">Solo se puede votar una vez por premio: después no podrás cambiarlos.</p>
+            <?= resumen_votos($categoriasVoto, $empresasVoto, $elegidas) ?>
+            <form method="post" class="voto-acciones">
+                <?= csrf_campo() ?>
+                <?php foreach ($elegidas as $categoria => $empresa) { ?>
+                    <input type="hidden" name="voto[<?= h($categoria) ?>]" value="<?= h($empresa) ?>">
+                <?php } ?>
+                <button class="btn btn-voto" type="submit" name="confirmado" value="1">Sí, enviar</button>
+                <button class="btn btn-feria-borde" type="submit" name="revisar" value="1" formnovalidate>Revisar</button>
+            </form>
+        </section>
+
+    <?php } elseif ($puedeVotar) { ?>
+        <form method="post" class="voto-form" data-voto-form novalidate>
+            <?= csrf_campo() ?>
+            <p class="voto-nota voto-guia">Elige <strong>una empresa</strong> en cada premio. Abajo ves el resumen y, cuando tengas las tres, puedes enviarlas.</p>
+            <?php foreach ($categoriasVoto as $i => $cat) {
+                $k = h($cat['clave']);
+                $marcada = $elegidas[$cat['clave']] ?? ''; ?>
+            <fieldset class="voto-premio" data-premio="<?= $k ?>" data-premio-nombre="<?= h($cat['nombre']) ?>">
+                <legend>
+                    <span class="voto-num" aria-hidden="true"><?= $i + 1 ?></span>
+                    <span class="voto-cat-nombre"><?= h($cat['nombre']) ?></span>
+                    <span class="voto-cat-desc"><?= h($cat['descripcion']) ?></span>
+                </legend>
+                <div class="voto-opciones">
+                <?php foreach ($empresasVoto as $clave => $e) { $idOpcion = 'op-' . $k . '-' . h($clave); ?>
+                    <div class="voto-opcion">
+                        <input type="radio" name="voto[<?= $k ?>]" id="<?= $idOpcion ?>" value="<?= h($clave) ?>" required<?= $marcada === $clave ? ' checked' : '' ?>>
+                        <label for="<?= $idOpcion ?>"><span class="voto-nombre"><?= h($e['nombre']) ?></span><span class="voto-meta"><?= h($e['sector']) ?> · <?= h($e['centro']) ?></span></label>
+                    </div>
+                <?php } ?>
+                </div>
+            </fieldset>
+            <?php } ?>
+
+            <section class="voto-resumen" aria-labelledby="voto-resumen-titulo">
+                <h2 id="voto-resumen-titulo" class="voto-resumen-titulo">Resumen de tus votos</h2>
+                <ul class="voto-resumen-lista">
+                <?php foreach ($categoriasVoto as $cat) { $e = $empresasVoto[$elegidas[$cat['clave']] ?? ''] ?? null; ?>
+                    <li<?= $e ? ' class="hecho"' : '' ?> data-resumen="<?= h($cat['clave']) ?>"><span><?= h($cat['nombre']) ?></span> <strong><?= $e ? h($e['nombre']) : 'Sin elegir' ?></strong></li>
+                <?php } ?>
+                </ul>
+                <p class="voto-estado-envio" role="status" data-voto-estado></p>
+                <div class="voto-enviar">
+                    <button class="btn btn-voto" type="submit" data-voto-enviar>Enviar mis votos</button>
+                    <span>Solo se puede votar una vez por premio.</span>
+                </div>
+            </section>
+        </form>
+
+        <dialog class="voto-dialogo" id="voto-dialogo" aria-labelledby="voto-dialogo-titulo" aria-describedby="voto-dialogo-texto" data-voto-dialogo>
+            <h2 id="voto-dialogo-titulo" class="voto-ya-titulo">¿Seguro que quieres enviar tus votos?</h2>
+            <p id="voto-dialogo-texto" class="voto-nota">Solo se puede votar una vez por premio: después no podrás cambiarlos.</p>
+            <ul class="voto-resumen-lista" data-dialogo-resumen></ul>
+            <div class="voto-acciones">
+                <button type="button" class="btn btn-voto" data-dialogo-si>Sí, enviar</button>
+                <button type="button" class="btn btn-feria-borde" data-dialogo-no autofocus>Revisar</button>
+            </div>
+        </dialog>
+        <script src="<?= $raizWeb ?>js/votar.js" defer></script>
+
+    <?php } else { ?>
+        <section class="voto-ya" aria-labelledby="voto-ver-titulo">
+            <h2 id="voto-ver-titulo" class="voto-ya-titulo">Las empresas que compiten</h2>
+            <p class="voto-nota">Se vota en tres premios: <?= h(implode(', ', array_column($categoriasVoto, 'nombre'))) ?>. Pulsa una empresa para ver su ficha.</p>
+            <?= lista_empresas_lectura($empresasVoto) ?>
+        </section>
+    <?php } ?>
     </div>
 </div></section>
 <?php require __DIR__ . '/footer.php'; ?>

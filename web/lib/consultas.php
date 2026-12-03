@@ -12,15 +12,17 @@ const VOTO_NO_VERIFICADO = "no_verificado";     // cuenta sin verificar
 const VOTO_NO_PERMITIDO = "no_permitido";       // no es visitante (empresas y admin no votan) o no existe
 const VOTO_EMPRESA_INVALIDA = "empresa_invalida";
 const VOTO_CATEGORIA_INVALIDA = "categoria_invalida";
+const VOTO_INCOMPLETO = "incompleto";                 // falta elegir alguna de las categorías
 
 const VOTO_MENSAJES = [
     VOTO_OK => "¡Voto registrado! Gracias por participar.",
-    VOTO_DUPLICADO => "Ya has votado en esta categoría.",
+    VOTO_DUPLICADO => "Ya has votado: solo se puede votar una vez por premio.",
     VOTO_CERRADA => "La votación no está abierta ahora mismo.",
     VOTO_NO_VERIFICADO => "Tu cuenta todavía no está verificada.",
     VOTO_NO_PERMITIDO => "Solo los visitantes registrados pueden votar.",
     VOTO_EMPRESA_INVALIDA => "Elige una de las empresas de la lista.",
     VOTO_CATEGORIA_INVALIDA => "Esa categoría de voto no existe.",
+    VOTO_INCOMPLETO => "Elige una empresa en cada una de las tres categorías antes de enviar.",
 ];
 
 const SUBIDAS_PATRON_ID_VIDEO = '/^[a-f0-9]{32}\.mp4$/';
@@ -369,10 +371,12 @@ function categorias_listar(): array
         foreach (CATEGORIAS_VOTO as $clave => [$nombre, $descripcion]) {
             $filas[] = ["clave" => $clave, "nombre" => $nombre, "descripcion" => $descripcion];
         }
-        usort($filas, static fn($a, $b) => strcmp($a["nombre"], $b["nombre"]));
-        return $filas;
+        return $filas;   // CATEGORIAS_VOTO ya está en el orden de la página
     }
-    return db()->query("SELECT clave, nombre, descripcion FROM categorias_voto ORDER BY nombre")->fetchAll();
+    $filas = db()->query("SELECT clave, nombre, descripcion FROM categorias_voto")->fetchAll();
+    $orden = array_flip(array_keys(CATEGORIAS_VOTO));
+    usort($filas, static fn($a, $b) => ($orden[$a["clave"]] ?? 99) <=> ($orden[$b["clave"]] ?? 99));
+    return $filas;
 }
 
 /**
@@ -511,6 +515,63 @@ function votar(int $usuario_id, string $empresa, string $categoria): string
         return VOTO_NO_VERIFICADO;
     }
     return VOTO_CATEGORIA_INVALIDA;
+}
+
+/**
+ * Comprueba, sin guardar nada, que hay una empresa válida en CADA categoría y ninguna categoría de más.
+ * Devuelve VOTO_OK o VOTO_INCOMPLETO / VOTO_EMPRESA_INVALIDA / VOTO_CATEGORIA_INVALIDA.
+ */
+function votos_validar(array $elecciones): string
+{
+    $categorias = array_column(categorias_listar(), "clave");
+    $empresas = empresas_votables();
+    foreach ($elecciones as $categoria => $empresa) {
+        if (!in_array((string) $categoria, $categorias, true)) {
+            return VOTO_CATEGORIA_INVALIDA;
+        }
+    }
+    foreach ($categorias as $categoria) {
+        $empresa = $elecciones[$categoria] ?? "";
+        if (!is_string($empresa) || $empresa === "") {
+            return VOTO_INCOMPLETO;
+        }
+        if (!isset($empresas[$empresa])) {
+            return VOTO_EMPRESA_INVALIDA;
+        }
+    }
+    return VOTO_OK;
+}
+
+/**
+ * Guarda de una vez los votos de un visitante en TODAS las categorías: [categoria => clave de empresa].
+ * Es todo o nada (transacción): si una categoría falla, no se guarda ninguna. Un voto por categoría y usuario
+ * (UNIQUE en la tabla): si ya había votado, devuelve VOTO_DUPLICADO y no toca nada.
+ * Devuelve VOTO_OK u otro código de VOTO_MENSAJES.
+ */
+function votar_todos(int $usuario_id, array $elecciones): string
+{
+    $valido = votos_validar($elecciones);
+    if ($valido !== VOTO_OK) {
+        return $valido;
+    }
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        foreach (array_column(categorias_listar(), "clave") as $categoria) {
+            $resultado = votar($usuario_id, $elecciones[$categoria], $categoria);
+            if ($resultado !== VOTO_OK) {
+                $pdo->rollBack();
+                return $resultado;
+            }
+        }
+        $pdo->commit();
+        return VOTO_OK;
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
 }
 
 /** Votos que ha dado un usuario: [categoria => clave de empresa]. Para marcar «ya votado». */

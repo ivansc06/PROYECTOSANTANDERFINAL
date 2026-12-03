@@ -103,6 +103,50 @@ try {
     prueba("Una empresa no puede votar", votar($emp, $e1, "publico") === VOTO_NO_PERMITIDO);
     prueba("Usuario inexistente no puede votar", votar(99999, $e1, "publico") === VOTO_NO_PERMITIDO);
 
+    /* 3b. Votación en bloque (votar_todos), esquema v8 y autoverificación */
+    prueba("El esquema instalado es la versión " . ESQUEMA_VERSION, (int) ajuste_leer("esquema_version") === ESQUEMA_VERSION);
+    prueba("Una instalación nueva nace con la votación abierta y sin fechas",
+        AJUSTES_INICIALES["votacion_abierta"] === "1" && AJUSTES_INICIALES["votacion_inicio"] === "" && AJUSTES_INICIALES["votacion_fin"] === "");
+    prueba("Una instalación nueva autoverifica el registro", AJUSTES_INICIALES["registro_autoverifica"] === "1");
+    prueba("Las categorías salen en el orden de la página", array_column(categorias_listar(), "clave") === ["publico", "mejor-stand", "innovador"]);
+
+    $reg = registrar("autoverifica@prueba.test", $clave, "on", "Auto", true);
+    $verif = $reg["ok"] ? (int) $pdo->query("SELECT verificado FROM usuarios WHERE id = " . (int) $reg["id"])->fetchColumn() : -1;
+    prueba("Una cuenta recién registrada queda verificada (registro_autoverifica = 1)", $reg["ok"] && $verif === 1);
+    ajuste_guardar("registro_autoverifica", "0");
+    $reg0 = registrar("sinauto@prueba.test", $clave, "on", "Sin", true);
+    prueba("Con registro_autoverifica = 0 la cuenta queda sin verificar", $reg0["ok"] && (int) $pdo->query("SELECT verificado FROM usuarios WHERE id = " . (int) $reg0["id"])->fetchColumn() === 0);
+    ajuste_guardar("registro_autoverifica", "1");
+    $pdo->prepare("DELETE FROM usuarios WHERE email IN ('autoverifica@prueba.test','sinauto@prueba.test')")->execute();
+
+    ajuste_guardar("votacion_abierta", "1");
+    $b1 = $cuenta("bloque1@prueba.test", "visitante", true);
+    $claves = array_keys($empresas);
+    $todas = ["publico" => $claves[0], "mejor-stand" => $claves[1], "innovador" => $claves[2]];
+    prueba("Faltando una categoría, no se guarda nada (incompleto)", votar_todos($b1, ["publico" => $claves[0], "mejor-stand" => $claves[1]]) === VOTO_INCOMPLETO
+        && votos_de_usuario($b1) === []);
+    prueba("Empresa inexistente en una categoría: se rechaza y no se guarda nada",
+        votar_todos($b1, ["publico" => $claves[0], "mejor-stand" => "no-existe-sa", "innovador" => $claves[2]]) === VOTO_EMPRESA_INVALIDA && votos_de_usuario($b1) === []);
+    prueba("Categoría de más (inexistente): se rechaza", votar_todos($b1, $todas + ["otra" => $claves[3]]) === VOTO_CATEGORIA_INVALIDA && votos_de_usuario($b1) === []);
+    prueba("Los 3 votos a la vez se guardan (OK)", votar_todos($b1, $todas) === VOTO_OK);
+    prueba("Quedan exactamente las 3 elecciones", votos_de_usuario($b1) == $todas);
+    prueba("Votar otra vez en bloque es duplicado y no cambia nada",
+        votar_todos($b1, ["publico" => $claves[5], "mejor-stand" => $claves[6], "innovador" => $claves[7]]) === VOTO_DUPLICADO && votos_de_usuario($b1) == $todas);
+
+    // todo o nada: con una categoría ya votada, el bloque entero se deshace
+    $b2 = $cuenta("bloque2@prueba.test", "visitante", true);
+    prueba("Voto suelto previo en 'innovador' (OK)", votar($b2, $claves[4], "innovador") === VOTO_OK);
+    prueba("Un bloque que choca en una categoría devuelve duplicado...", votar_todos($b2, $todas) === VOTO_DUPLICADO);
+    prueba("...y deshace los demás votos (todo o nada)", votos_de_usuario($b2) == ["innovador" => $claves[4]]);
+
+    // sin verificar y votación cerrada
+    $b3 = $cuenta("bloque3@prueba.test", "visitante", false);
+    prueba("Cuenta sin verificar no vota en bloque", votar_todos($b3, $todas) === VOTO_NO_VERIFICADO && votos_de_usuario($b3) === []);
+    $b4 = $cuenta("bloque4@prueba.test", "visitante", true);
+    ajuste_guardar("votacion_abierta", "0");
+    prueba("Con la votación cerrada no vota en bloque", votar_todos($b4, $todas) === VOTO_CERRADA && votos_de_usuario($b4) === []);
+    ajuste_guardar("votacion_abierta", "1");
+
     /* 4. Edición de centros por empresas */
     $eA = $cuenta("empresa-a@prueba.test", "empresa", true);
     $eB = $cuenta("empresa-b@prueba.test", "empresa", true);
@@ -139,7 +183,7 @@ try {
     $r = registrar("nuevo@prueba.test", $clave, "on", "Nuevo", true);
     prueba("Registro correcto crea la cuenta", $r["ok"] === true);
     $fila = $pdo->query("SELECT rol, verificado FROM usuarios WHERE email = 'nuevo@prueba.test'")->fetch();
-    prueba("La cuenta registrada es visitante y NO verificada", $fila && $fila["rol"] === "visitante" && (int) $fila["verificado"] === 0);
+    prueba("La cuenta registrada es visitante y queda verificada (registro_autoverifica)", $fila && $fila["rol"] === "visitante" && (int) $fila["verificado"] === 1);
 
     $ip = "10.0.0.1";
     $r = login("votante@prueba.test", "clave-mala-123456", $ip);
