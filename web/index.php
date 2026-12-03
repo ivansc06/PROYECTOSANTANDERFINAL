@@ -48,7 +48,7 @@ $cifras = array(
             </h1>
             <p class="portada-subtitulo"><?php echo SUBTITULO; ?></p>
             <div class="portada-acciones">
-                <a href="registro.php" class="btn btn-feria btn-inscripcion btn-grande">Inscríbete como Visitante</a>
+                <a href="inscripcion.php" class="btn btn-feria btn-inscripcion btn-grande">Inscríbete como Visitante</a>
                 <a href="centros.php#stands-feria" class="btn btn-feria btn-feria-borde btn-grande">Acceder a los Stands</a>
             </div>
             <?= robot_guia("Pulsa y entra en la feria", "robot-portada") ?>
@@ -98,7 +98,7 @@ $cifras = array(
                 <div class="contador-caja"><span class="contador-numero" id="minutos">00</span><span class="contador-texto">Minutos</span></div>
                 <div class="contador-caja"><span class="contador-numero" id="segundos">00</span><span class="contador-texto">Segundos</span></div>
             </div>
-            <a href="registro.php" class="inscribete">Inscríbete<span class="visually-hidden"> como visitante</span></a>
+            <a href="inscripcion.php" class="inscribete">Inscríbete<span class="visually-hidden"> como visitante</span></a>
         </div>
       </section>
 

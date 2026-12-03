@@ -10,7 +10,8 @@ $bloques = agenda_bloques();
 // Icono de cada acto según su bloque o título (SVG propios, más abajo en el «sprite»)
 function pm_icono(array $b, int $i): string
 {
-    $texto = mb_strtolower($b['bloque'] . ' ' . $b['titulo']);
+    $texto = $b['bloque'] . ' ' . $b['titulo'];
+    $texto = function_exists('mb_strtolower') ? mb_strtolower($texto, 'UTF-8') : strtolower($texto);
     $reglas = [
         'trofeo' => ['clausura', 'premio'],
         'mesa' => ['mesa', 'debate'],

@@ -38,7 +38,7 @@ function mc_caja($x0, $x1, $y0, $y1, $z0, $z1, $arriba, $caraX, $caraY) {
 
 // color pastel según el sector (palabras clave; si no encaja, uno fijo por el nombre del sector)
 function mc_color($sector) {
-    $s = mb_strtolower(html_entity_decode($sector, ENT_QUOTES, "UTF-8"));
+    $s = html_entity_decode($sector, ENT_QUOTES, "UTF-8");
     $reglas = array(
         "azul" => array("servicio", "gestor", "asesor", "tecnolog", "software", "digital", "informát", "informat", "app", "educa", "formación", "robót", "datos"),
         "verde" => array("sostenib", "eco", "ambient", "energ", "agr", "jardin", "reciclaj"),
@@ -50,19 +50,20 @@ function mc_color($sector) {
     );
     foreach ($reglas as $color => $palabras) {
         foreach ($palabras as $palabra) {
-            if (mb_strpos($s, $palabra) !== false) {
+            if (preg_match('~' . preg_quote($palabra, '~') . '~iu', $s)) {
                 return $color;
             }
         }
     }
     $colores = array_keys($reglas);
+    $s = function_exists("mb_strtolower") ? mb_strtolower($s, "UTF-8") : strtolower($s);
     return $colores[crc32($s) % count($colores)];
 }
 
 // puestos anfitriones: La Salle Santo Ángel (Zaragoza) y La Salle Santander
 function mc_anfitrion($centro) {
-    $c = mb_strtolower(html_entity_decode($centro, ENT_QUOTES, "UTF-8"));
-    return mb_strpos($c, "santo ángel") !== false || mb_strpos($c, "santo angel") !== false || mb_strpos($c, "santander") !== false;
+    $c = html_entity_decode($centro, ENT_QUOTES, "UTF-8");
+    return preg_match('/santo [aá]ngel|santander/iu', $c) === 1;
 }
 
 // cartel del puesto: emblema (logo o siglas) y nombre.

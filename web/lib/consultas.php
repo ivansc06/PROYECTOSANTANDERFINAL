@@ -409,7 +409,16 @@ function votacion_abierta(): bool
 /** Clave estable de una empresa a partir de su nombre. */
 function empresa_clave(string $nombre): string
 {
-    $t = mb_strtolower(trim($nombre), "UTF-8");
+    $nombre = trim($nombre);
+    if (function_exists("mb_strtolower")) {
+        $t = mb_strtolower($nombre, "UTF-8");
+    } else {
+        $t = strtr(strtolower($nombre), [
+            "Á" => "a", "À" => "a", "Â" => "a", "Ä" => "a", "É" => "e", "È" => "e", "Ê" => "e", "Ë" => "e",
+            "Í" => "i", "Ì" => "i", "Î" => "i", "Ï" => "i", "Ó" => "o", "Ò" => "o", "Ô" => "o", "Ö" => "o",
+            "Ú" => "u", "Ù" => "u", "Û" => "u", "Ü" => "u", "Ñ" => "n", "Ç" => "c",
+        ]);
+    }
     $t = strtr($t, ["á" => "a", "à" => "a", "ä" => "a", "â" => "a", "é" => "e", "è" => "e", "ë" => "e", "ê" => "e",
         "í" => "i", "ì" => "i", "ï" => "i", "î" => "i", "ó" => "o", "ò" => "o", "ö" => "o", "ô" => "o",
         "ú" => "u", "ù" => "u", "ü" => "u", "û" => "u", "ñ" => "n", "ç" => "c", "l·l" => "ll"]);
@@ -431,8 +440,9 @@ function empresas_votables(?string $archivo = null): array
     }
     $lista = [];
     $n = 0;
-    if (is_readable($archivo)) {
-        foreach (file($archivo, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $linea) {
+    $lineas = @file($archivo, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if ($lineas !== false) {
+        foreach ($lineas as $linea) {
             $linea = trim($linea);
             if ($linea === "" || $linea[0] === "#") {
                 continue;

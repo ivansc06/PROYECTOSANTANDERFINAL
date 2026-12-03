@@ -5,10 +5,11 @@
 // nombre|ciudad|descripcion|siglas|URL|imagen (las lineas con # son comentarios)
 function leerCentros() {
     $centros = array();
-    if (!is_readable(FICHERO_CENTROS)) {
+    $lineas = @file(FICHERO_CENTROS, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if ($lineas === false) {
         return $centros;
     }
-    foreach (file(FICHERO_CENTROS, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $linea) {
+    foreach ($lineas as $linea) {
         $linea = trim($linea);
         if ($linea == "" || $linea[0] == "#") {
             continue;
@@ -59,10 +60,11 @@ function leerCiudades($centros) {
 // el id de cada empresa es su numero de linea valida (1, 2, 3...)
 function leerEmpresas() {
     $empresas = array();
-    if (!is_readable(FICHERO_EMPRESAS)) {
+    $lineas = @file(FICHERO_EMPRESAS, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if ($lineas === false) {
         return $empresas;
     }
-    foreach (file(FICHERO_EMPRESAS, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $linea) {
+    foreach ($lineas as $linea) {
         $linea = trim($linea);
         if ($linea == "" || $linea[0] == "#") {
             continue;
@@ -82,6 +84,9 @@ function leerEmpresas() {
             $proyecto = "";
         }
         $fuente = isset($campos[7]) ? $campos[7] : "";
+        preg_match('/^.{1,2}/u', $campos[0], $inicioNombre);
+        $siglas = $inicioNombre[0] ?? "";
+        $siglas = function_exists("mb_strtoupper") ? mb_strtoupper($siglas, "UTF-8") : strtoupper($siglas);
         $empresas[] = array(
             "id" => count($empresas) + 1,
             "nombre" => htmlspecialchars($campos[0]),
@@ -92,7 +97,7 @@ function leerEmpresas() {
             "sala" => htmlspecialchars($sala),
             "proyecto" => htmlspecialchars($proyecto),
             "fuente" => htmlspecialchars($fuente),
-            "siglas" => htmlspecialchars(mb_strtoupper(mb_substr($campos[0], 0, 2)))
+            "siglas" => htmlspecialchars($siglas)
         );
     }
     return $empresas;
