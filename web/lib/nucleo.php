@@ -2,7 +2,7 @@
 // Utilidades comunes de la capa de datos: hora de la feria, carpetas privadas y salida segura.
 
 const FERIA_ZONA = "Europe/Madrid";
-const RAIZ_WEB = __DIR__ . "/..";          // carpeta web/
+const RAIZ_WEB = __DIR__ . "/..";          // carpeta web/ (en el servidor, la raíz del sitio)
 const RAIZ_REPO = __DIR__ . "/../..";      // carpeta que contiene web/
 
 if (is_file(RAIZ_WEB . "/config.local.php")) {
@@ -18,7 +18,10 @@ function carpeta_privada(string $nombre, bool $crear = false): string
     if (!preg_match('/^[a-z0-9_-]+$/', $nombre)) {
         throw new InvalidArgumentException("Nombre de carpeta privada no válido.");
     }
-    $ruta = RAIZ_REPO . "/" . $nombre;
+    // En el servidor la web vive en la raíz (/var/www/Grupo8) y la carpeta de arriba puede no ser escribible:
+    // DIR_PRIVADO (en config.local.php) permite elegir otra.
+    $base = defined("DIR_PRIVADO") && DIR_PRIVADO !== "" ? rtrim(DIR_PRIVADO, "/\\") : RAIZ_REPO;
+    $ruta = $base . "/" . $nombre;
     if ($crear || $nombre === "datos") {
         if (!is_dir($ruta) && !@mkdir($ruta, 0775, true) && !is_dir($ruta)) {
             throw new RuntimeException("No se puede crear la carpeta privada «$nombre».");

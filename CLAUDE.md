@@ -9,10 +9,10 @@ Si el plan v2 y los documentos anteriores (`docs/entregas/`, `docs/guia-feria.ht
 - `web/centros.txt`: un centro por línea `nombre|ciudad|descripción|siglas|URL|imagen`.
 - `web/header.php` / `footer.php`: partes comunes; `funciones.php`: lectura de centros.
 - `web/hola.css`: diseño (paleta Cantábrico). `web/asistente.js`: asistente pixel art con respuestas grabadas.
-- `base_datos.sql`: base de datos de David. La web todavía lee archivos; conectarla depende de que el servidor tenga MySQL.
+- `base_datos.sql`: esquema MySQL (se importa una vez en el servidor). La web usa **una sola conexión: `db()` de `web/lib/db.php`**, que lee `DB_DSN`, `DB_USUARIO` y `DB_CLAVE` de `web/config.local.php` (plantilla: `config.local.example.php`). Sin ese archivo, en local usa SQLite.
 - Librerías (three.js, GSAP, Lenis…) en `web/vendor/` con la versión fijada: **nada de CDN**, la red del centro puede no tener internet.
-- Rutas de recursos siempre relativas (la web vive en `/web/`).
-- Servidor: web en http://172.26.10.1:8088/web/, FTP con FileZilla al host 172.26.10.1 (solo desde la red del centro).
+- Rutas de recursos siempre relativas: en el servidor el contenido de `web/` es la raíz del sitio (`/var/www/Grupo8`), en el repo vive en `/web/`.
+- Servidor: web en http://172.26.10.1:8088/ (carpeta `/var/www/Grupo8`, con MySQL), FTP con FileZilla al host 172.26.10.1 (solo desde la red del centro). Se sube el CONTENIDO de `web/`, no la carpeta `web`.
   Las credenciales las pone Diego en el Gestor de sitios de FileZilla: nunca en archivos, git ni chat.
 - Solo contenido confirmado por la organización. El formulario de inscripción no está en la solicitud.
 - Repo público: sin claves, caras, vídeos ni datos personales (`.gitignore` ya excluye `*.mp4`, `material/videos`, `material/audios` e `inscripciones.*`).

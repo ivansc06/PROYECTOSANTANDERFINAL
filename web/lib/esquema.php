@@ -4,7 +4,7 @@
 
 require_once __DIR__ . "/centros_red.php";
 
-const ESQUEMA_VERSION = 6;
+const ESQUEMA_VERSION = 7;
 
 // Las tres categorías de voto (clave => [nombre, descripción])
 const CATEGORIAS_VOTO = [
@@ -112,6 +112,14 @@ function esquema_sqlite(): array
             UNIQUE (usuario_id, categoria)
         )",
         "CREATE INDEX IF NOT EXISTS idx_votos_empresas_categoria ON votos_empresas (categoria, empresa)",
+        // Versión 7: inscripción de una persona a un centro (formulario de David; en MySQL está en base_datos.sql).
+        "CREATE TABLE IF NOT EXISTS inscripciones (
+            id_inscripcion INTEGER PRIMARY KEY AUTOINCREMENT,
+            nombre_completo TEXT NOT NULL,
+            email TEXT NOT NULL,
+            fecha_inscripcion TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            id_centro INTEGER NOT NULL REFERENCES centros(id)
+        )",
     ];
 }
 

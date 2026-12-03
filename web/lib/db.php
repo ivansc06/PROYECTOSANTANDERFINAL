@@ -1,7 +1,7 @@
 <?php
-// Conexión única a la base de datos (PDO).
-// Por defecto SQLite en datos/feria.sqlite (fuera de web/). Para MySQL, copia
-// web/config.local.example.php a web/config.local.php y rellena DB_DSN, DB_USUARIO y DB_CLAVE.
+// ÚNICA conexión a la base de datos de la web (PDO). Todas las páginas usan db().
+// Sin config.local.php: SQLite en datos/feria.sqlite (para trabajar en local).
+// En el servidor: MySQL. Copia config.local.example.php como config.local.php y rellena DB_DSN, DB_USUARIO y DB_CLAVE.
 
 require_once __DIR__ . "/nucleo.php";
 require_once __DIR__ . "/esquema.php";
@@ -35,6 +35,11 @@ function db(): PDO
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
     ];
+
+    if (!defined("DB_DSN") && !defined("DB_RUTA") && is_file(RAIZ_WEB . "/config.local.php")) {
+        // Un config.local.php sin constantes (p. ej. el formato antiguo de array) dejaría la web en SQLite sin avisar.
+        throw new RuntimeException("config.local.php no define DB_DSN, DB_USUARIO y DB_CLAVE: míralo con config.local.example.php.");
+    }
 
     if (defined("DB_DSN") && DB_DSN !== "") {
         if (strpos(DB_DSN, "mysql:") !== 0) {

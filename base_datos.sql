@@ -281,6 +281,6 @@ UPDATE centros SET nombre = 'La Salle Managua', ciudad = 'Palencia', descripcion
 -- Versión 5: fuera los vídeos de muestra y la marca de ejemplo de los centros (idempotente).
 DELETE FROM videos WHERE titulo LIKE 'EJEMPLO:%';
 UPDATE centros SET ejemplo = 0 WHERE ejemplo = 1;
-INSERT INTO ajustes (clave, valor) VALUES ('esquema_version','6')
-ON DUPLICATE KEY UPDATE valor = GREATEST(CAST(valor AS UNSIGNED), 6);
+INSERT INTO ajustes (clave, valor) VALUES ('esquema_version','7')
+ON DUPLICATE KEY UPDATE valor = GREATEST(CAST(valor AS UNSIGNED), 7);
 COMMIT;
